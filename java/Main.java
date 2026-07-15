@@ -29,9 +29,7 @@ public class Main {
         // Lector rápido para programación competitiva.
         FastScanner input = new FastScanner();
 
-        // StringBuilder permite acumular toda la salida.
-        // Es más eficiente que usar System.out.println muchas veces.
-        StringBuilder output = new StringBuilder();
+
 
         /*
          * Se intenta leer el primer número de cada caso.
@@ -68,14 +66,11 @@ public class Main {
             long result = a + b;
 
             // =========================================================
-            // GUARDAR LA RESPUESTA
+            // IMPRIMIR LA RESPUESTA
             // =========================================================
 
-            output.append(result).append('\n');
+            System.out.println(result);
         }
-
-        // Se imprime toda la salida de una sola vez.
-        System.out.print(output);
     }
 
     /**
