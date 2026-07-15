@@ -10,22 +10,22 @@
            DESIGN TOKENS
            =================================================== */
         :root {
-            --bg-primary: #171310;
-            --bg-secondary: #1e1912;
-            --bg-card: #242019;
-            --bg-code: #120f0b;
-            --accent-primary: #e08a3c;
-            --accent-secondary: #2f9e8f;
-            --accent-tertiary: #5fb8ac;
-            --accent-green: #8bab3f;
-            --accent-orange: #c2632c;
-            --accent-pink: #b6577a;
-            --accent-red: #c2544a;
-            --text-primary: #f1e9da;
-            --text-secondary: #b3a793;
-            --text-muted: #7d7364;
-            --border-color: rgba(224, 138, 60, 0.15);
-            --glow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f35;
+            --bg-code: #0d1117;
+            --accent-primary: #6366f1;
+            --accent-secondary: #a78bfa;
+            --accent-tertiary: #22d3ee;
+            --accent-green: #34d399;
+            --accent-orange: #fb923c;
+            --accent-pink: #f472b6;
+            --accent-red: #f87171;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(99, 102, 241, 0.15);
+            --glow: 0 0 40px rgba(99, 102, 241, 0.15);
             --radius: 16px;
             --radius-sm: 10px;
             --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -50,13 +50,52 @@
         }
 
         /* ===================================================
+           ANIMATED BACKGROUND
+           =================================================== */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-1, .bg-glow-2 {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-glow-1 {
+            width: 600px; height: 600px;
+            background: rgba(99, 102, 241, 0.08);
+            top: -200px; right: -200px;
+            animation: float 20s ease-in-out infinite;
+        }
+        .bg-glow-2 {
+            width: 500px; height: 500px;
+            background: rgba(34, 211, 238, 0.06);
+            bottom: -200px; left: -200px;
+            animation: float 25s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(60px, 40px); }
+        }
+
+        /* ===================================================
            NAVIGATION
            =================================================== */
         nav {
             position: fixed;
             top: 0; left: 0; right: 0;
             z-index: 100;
-            background: rgba(23, 19, 16, 0.85);
+            background: rgba(10, 14, 26, 0.85);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border-color);
             padding: 0 2rem;
@@ -74,7 +113,9 @@
         .nav-logo {
             font-weight: 800;
             font-size: 1.1rem;
-            color: var(--accent-primary);
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             letter-spacing: -0.5px;
         }
 
@@ -96,7 +137,7 @@
         }
         .nav-links a:hover {
             color: var(--text-primary);
-            background: rgba(224, 138, 60, 0.1);
+            background: rgba(99, 102, 241, 0.1);
         }
 
         /* ===================================================
@@ -124,8 +165,8 @@
             gap: 0.5rem;
             padding: 0.4rem 1rem;
             border-radius: 100px;
-            background: rgba(224, 138, 60, 0.1);
-            border: 1px solid rgba(224, 138, 60, 0.2);
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
             font-size: 0.8rem;
             font-weight: 600;
             color: var(--accent-secondary);
@@ -143,7 +184,9 @@
         }
 
         .hero h1 .gradient {
-            color: var(--accent-primary);
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .hero p {
@@ -163,6 +206,12 @@
             border-radius: var(--radius-sm);
             color: var(--accent-tertiary);
             box-shadow: var(--glow);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.1); }
+            50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.25); }
         }
 
         /* ===================================================
@@ -211,7 +260,7 @@
             transition: var(--transition);
         }
         .card:hover {
-            border-color: rgba(224, 138, 60, 0.3);
+            border-color: rgba(99, 102, 241, 0.3);
             box-shadow: var(--glow);
             transform: translateY(-2px);
         }
@@ -261,7 +310,7 @@
         }
 
         thead {
-            background: rgba(224, 138, 60, 0.08);
+            background: rgba(99, 102, 241, 0.08);
         }
 
         th {
@@ -277,14 +326,14 @@
 
         td {
             padding: 0.85rem 1.25rem;
-            border-bottom: 1px solid rgba(224, 138, 60, 0.06);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.06);
             vertical-align: top;
         }
 
         tr:last-child td { border-bottom: none; }
 
         tr:hover td {
-            background: rgba(224, 138, 60, 0.04);
+            background: rgba(99, 102, 241, 0.04);
         }
 
         .regex-symbol {
@@ -320,7 +369,7 @@
             align-items: center;
             justify-content: space-between;
             padding: 0.75rem 1.25rem;
-            background: rgba(224, 138, 60, 0.06);
+            background: rgba(99, 102, 241, 0.06);
             border-bottom: 1px solid var(--border-color);
         }
 
@@ -337,9 +386,9 @@
             width: 8px; height: 8px;
             border-radius: 50%;
         }
-        .dot-python { background: #5b8bc4; }
-        .dot-java { background: #c2632c; }
-        .dot-regex { background: #2f9e8f; }
+        .dot-python { background: #3b82f6; }
+        .dot-java { background: #fb923c; }
+        .dot-regex { background: #a78bfa; }
 
         .code-copy {
             background: none;
@@ -368,16 +417,16 @@
         }
 
         /* Syntax highlighting */
-        .kw { color: #c2632c; }       /* keywords */
-        .fn { color: #6f9bbf; }       /* functions */
-        .str { color: #8bab3f; }      /* strings */
-        .cmt { color: #7d7364; font-style: italic; }  /* comments */
-        .num { color: #d9a441; }      /* numbers */
-        .rx { color: #5fb8ac; }       /* regex patterns */
-        .op { color: #b6577a; }       /* operators */
-        .cls { color: #d4b06a; }      /* classes/types */
-        .var { color: #f1e9da; }      /* variables */
-        .imp { color: #c2544a; }      /* imports */
+        .kw { color: #c084fc; }       /* keywords */
+        .fn { color: #60a5fa; }       /* functions */
+        .str { color: #34d399; }      /* strings */
+        .cmt { color: #64748b; font-style: italic; }  /* comments */
+        .num { color: #fb923c; }      /* numbers */
+        .rx { color: #22d3ee; }       /* regex patterns */
+        .op { color: #f472b6; }       /* operators */
+        .cls { color: #fbbf24; }      /* classes/types */
+        .var { color: #f1f5f9; }      /* variables */
+        .imp { color: #f87171; }      /* imports */
 
         /* ===================================================
            INTERACTIVE DEMO
@@ -420,7 +469,7 @@
         .demo-input:focus, .demo-textarea:focus {
             outline: none;
             border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px rgba(224, 138, 60, 0.15);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
         }
 
         .demo-textarea {
@@ -443,7 +492,7 @@
         }
 
         .demo-output .match {
-            background: rgba(224, 138, 60, 0.3);
+            background: rgba(99, 102, 241, 0.3);
             border-bottom: 2px solid var(--accent-primary);
             padding: 0.1rem 0;
             border-radius: 3px;
@@ -484,7 +533,7 @@
         .exercise-num {
             width: 32px; height: 32px;
             border-radius: 8px;
-            background: rgba(224, 138, 60, 0.15);
+            background: rgba(99, 102, 241, 0.15);
             color: var(--accent-primary);
             font-weight: 700;
             font-size: 0.85rem;
@@ -508,8 +557,8 @@
         }
 
         .exercise-toggle {
-            background: rgba(224, 138, 60, 0.1);
-            border: 1px solid rgba(224, 138, 60, 0.2);
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
             color: var(--accent-secondary);
             font-size: 0.82rem;
             padding: 0.4rem 1rem;
@@ -520,7 +569,7 @@
             font-weight: 600;
         }
         .exercise-toggle:hover {
-            background: rgba(224, 138, 60, 0.2);
+            background: rgba(99, 102, 241, 0.2);
         }
 
         .exercise-answer {
@@ -541,7 +590,7 @@
            =================================================== */
         .tip {
             border-left: 3px solid var(--accent-green);
-            background: rgba(139, 171, 63, 0.05);
+            background: rgba(52, 211, 153, 0.05);
             padding: 1rem 1.25rem;
             border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
             margin: 1.5rem 0;
@@ -561,7 +610,7 @@
 
         .warning {
             border-left-color: var(--accent-orange);
-            background: rgba(194, 99, 44, 0.05);
+            background: rgba(251, 146, 60, 0.05);
         }
         .warning .tip-title { color: var(--accent-orange); }
 
@@ -604,7 +653,7 @@
            =================================================== */
         code {
             font-family: 'JetBrains Mono', monospace;
-            background: rgba(224, 138, 60, 0.1);
+            background: rgba(99, 102, 241, 0.1);
             padding: 0.15rem 0.4rem;
             border-radius: 5px;
             font-size: 0.85em;
@@ -660,6 +709,11 @@
     </style>
 </head>
 <body>
+    <!-- Animated background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
     <!-- Navigation -->
     <nav>
         <div class="nav-inner">
@@ -699,17 +753,17 @@
 
             <div class="card-grid card-grid-3">
                 <div class="card">
-                    <div class="card-icon" style="background: rgba(224, 138, 60, 0.12);">🔍</div>
+                    <div class="card-icon" style="background: rgba(99, 102, 241, 0.12);">🔍</div>
                     <h3>Buscar</h3>
                     <p>Encontrar patrones dentro de un texto. Ejemplo: todas las direcciones de correo en un documento.</p>
                 </div>
                 <div class="card">
-                    <div class="card-icon" style="background: rgba(139, 171, 63, 0.12);">✅</div>
+                    <div class="card-icon" style="background: rgba(52, 211, 153, 0.12);">✅</div>
                     <h3>Validar</h3>
                     <p>Verificar que un texto cumple un formato. Ejemplo: que un número de teléfono tenga 10 dígitos.</p>
                 </div>
                 <div class="card">
-                    <div class="card-icon" style="background: rgba(194, 99, 44, 0.12);">🔄</div>
+                    <div class="card-icon" style="background: rgba(251, 146, 60, 0.12);">🔄</div>
                     <h3>Reemplazar</h3>
                     <p>Sustituir partes de un texto que coinciden con un patrón. Ejemplo: cambiar formato de fechas.</p>
                 </div>
@@ -1538,21 +1592,21 @@ Fecha: 2026-07-15</textarea>
             <div class="card-grid card-grid-3">
                 <a href="https://regex101.com" target="_blank" style="text-decoration: none;">
                     <div class="card">
-                        <div class="card-icon" style="background: rgba(224, 138, 60, 0.12);">🧪</div>
+                        <div class="card-icon" style="background: rgba(99, 102, 241, 0.12);">🧪</div>
                         <h3>Regex101</h3>
                         <p>Probador online con explicación en tiempo real de cada parte de tu regex.</p>
                     </div>
                 </a>
                 <a href="https://regexone.com" target="_blank" style="text-decoration: none;">
                     <div class="card">
-                        <div class="card-icon" style="background: rgba(139, 171, 63, 0.12);">📖</div>
+                        <div class="card-icon" style="background: rgba(52, 211, 153, 0.12);">📖</div>
                         <h3>RegexOne</h3>
                         <p>Tutorial interactivo paso a paso. Ideal para aprender desde cero.</p>
                     </div>
                 </a>
                 <a href="https://regexlearn.com" target="_blank" style="text-decoration: none;">
                     <div class="card">
-                        <div class="card-icon" style="background: rgba(194, 99, 44, 0.12);">🎮</div>
+                        <div class="card-icon" style="background: rgba(251, 146, 60, 0.12);">🎮</div>
                         <h3>RegexLearn</h3>
                         <p>Aprende regex de forma gamificada con ejercicios progresivos.</p>
                     </div>
