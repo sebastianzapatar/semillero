@@ -6,10 +6,15 @@ Plantillas y soluciones para programación competitiva.
 
 ```
 semillero/
+├── clases/
+│   └── regex/
+│       └── presentacion.html   # Clase interactiva de expresiones regulares
 ├── java/
-│   └── Main.java        # Plantilla en Java con FastScanner
+│   ├── Main.java                # Plantilla en Java con FastScanner
+│   └── RegexEjemplos.java       # Ejemplos prácticos de regex en Java
 ├── python/
-│   └── main.py          # Plantilla en Python con FastScanner
+│   ├── main.py                  # Plantilla en Python con FastScanner
+│   └── RegexEjemplos.py         # Ejemplos prácticos de regex en Python
 └── README.md
 ```
 
@@ -61,3 +66,20 @@ echo "10 20" | python3 python/main.py
 2. Modifique la sección **PROCESAR EL CASO** con la lógica del problema.
 3. Ajuste la lectura de datos según la entrada del problema.
 4. Guarde la respuesta en la sección **GUARDAR LA RESPUESTA**.
+
+## Clases
+
+### Expresiones regulares (regex)
+
+`clases/regex/presentacion.html` es una clase interactiva para aprender expresiones regulares: metacaracteres, cuantificadores, clases predefinidas, grupos, patrones comunes, un probador en vivo y ejercicios con solución. Se abre directamente en el navegador, sin instalar nada:
+
+```bash
+open clases/regex/presentacion.html
+```
+
+Los ejemplos de código de esa clase también están disponibles como archivos ejecutables:
+
+```bash
+javac java/RegexEjemplos.java && java -cp java RegexEjemplos
+python3 python/RegexEjemplos.py
+```

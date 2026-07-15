@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expresiones Regulares — Semillero de Programación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===================================================
+           DESIGN TOKENS
+           =================================================== */
+        :root {
+            --bg-primary: #171310;
+            --bg-secondary: #1e1912;
+            --bg-card: #242019;
+            --bg-code: #120f0b;
+            --accent-primary: #e08a3c;
+            --accent-secondary: #2f9e8f;
+            --accent-tertiary: #5fb8ac;
+            --accent-green: #8bab3f;
+            --accent-orange: #c2632c;
+            --accent-pink: #b6577a;
+            --accent-red: #c2544a;
+            --text-primary: #f1e9da;
+            --text-secondary: #b3a793;
+            --text-muted: #7d7364;
+            --border-color: rgba(224, 138, 60, 0.15);
+            --glow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===================================================
+           RESET & BASE
+           =================================================== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===================================================
+           NAVIGATION
+           =================================================== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(23, 19, 16, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-logo {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--accent-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.25rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .nav-links a:hover {
+            color: var(--text-primary);
+            background: rgba(224, 138, 60, 0.1);
+        }
+
+        /* ===================================================
+           LAYOUT
+           =================================================== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ===================================================
+           HERO
+           =================================================== */
+        .hero {
+            padding: 140px 0 80px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            background: rgba(224, 138, 60, 0.1);
+            border: 1px solid rgba(224, 138, 60, 0.2);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 .gradient {
+            color: var(--accent-primary);
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-regex {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            padding: 0.6rem 1.5rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--accent-tertiary);
+            box-shadow: var(--glow);
+        }
+
+        /* ===================================================
+           SECTIONS
+           =================================================== */
+        section {
+            padding: 60px 0;
+        }
+
+        .section-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-top: 0.75rem;
+            max-width: 700px;
+        }
+
+        /* ===================================================
+           CARDS
+           =================================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            transition: var(--transition);
+        }
+        .card:hover {
+            border-color: rgba(224, 138, 60, 0.3);
+            box-shadow: var(--glow);
+            transform: translateY(-2px);
+        }
+
+        .card-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        .card-grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .card-grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+        .card-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        /* ===================================================
+           TABLE
+           =================================================== */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        thead {
+            background: rgba(224, 138, 60, 0.08);
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 1.25rem;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid rgba(224, 138, 60, 0.06);
+            vertical-align: top;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tr:hover td {
+            background: rgba(224, 138, 60, 0.04);
+        }
+
+        .regex-symbol {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--accent-tertiary);
+            font-size: 0.95rem;
+        }
+
+        .regex-desc {
+            color: var(--text-secondary);
+        }
+
+        .regex-example {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-green);
+            font-size: 0.85rem;
+        }
+
+        /* ===================================================
+           CODE BLOCKS
+           =================================================== */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            background: rgba(224, 138, 60, 0.06);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-lang {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .code-lang .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+        .dot-python { background: #5b8bc4; }
+        .dot-java { background: #c2632c; }
+        .dot-regex { background: #2f9e8f; }
+
+        .code-copy {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+        .code-copy:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-primary);
+        }
+
+        pre {
+            padding: 1.25rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        /* Syntax highlighting */
+        .kw { color: #c2632c; }       /* keywords */
+        .fn { color: #6f9bbf; }       /* functions */
+        .str { color: #8bab3f; }      /* strings */
+        .cmt { color: #7d7364; font-style: italic; }  /* comments */
+        .num { color: #d9a441; }      /* numbers */
+        .rx { color: #5fb8ac; }       /* regex patterns */
+        .op { color: #b6577a; }       /* operators */
+        .cls { color: #d4b06a; }      /* classes/types */
+        .var { color: #f1e9da; }      /* variables */
+        .imp { color: #c2544a; }      /* imports */
+
+        /* ===================================================
+           INTERACTIVE DEMO
+           =================================================== */
+        .demo-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+        }
+
+        .demo-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .demo-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-input, .demo-textarea {
+            width: 100%;
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0.85rem 1rem;
+            transition: var(--transition);
+        }
+
+        .demo-input:focus, .demo-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(224, 138, 60, 0.15);
+        }
+
+        .demo-textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.8;
+        }
+
+        .demo-output {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            min-height: 60px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .demo-output .match {
+            background: rgba(224, 138, 60, 0.3);
+            border-bottom: 2px solid var(--accent-primary);
+            padding: 0.1rem 0;
+            border-radius: 3px;
+        }
+
+        .demo-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .demo-stat {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .demo-stat strong {
+            color: var(--accent-secondary);
+        }
+
+        /* ===================================================
+           EXERCISE CARDS
+           =================================================== */
+        .exercise {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .exercise-num {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: rgba(224, 138, 60, 0.15);
+            color: var(--accent-primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .exercise h4 {
+            font-weight: 700;
+        }
+
+        .exercise p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .exercise-solution {
+            margin-top: 0.75rem;
+        }
+
+        .exercise-toggle {
+            background: rgba(224, 138, 60, 0.1);
+            border: 1px solid rgba(224, 138, 60, 0.2);
+            color: var(--accent-secondary);
+            font-size: 0.82rem;
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+        .exercise-toggle:hover {
+            background: rgba(224, 138, 60, 0.2);
+        }
+
+        .exercise-answer {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 0.85rem 1rem;
+            background: var(--bg-code);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            color: var(--accent-tertiary);
+        }
+        .exercise-answer.show { display: block; }
+
+        /* ===================================================
+           TIPS / ALERTS
+           =================================================== */
+        .tip {
+            border-left: 3px solid var(--accent-green);
+            background: rgba(139, 171, 63, 0.05);
+            padding: 1rem 1.25rem;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 1.5rem 0;
+        }
+
+        .tip-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            margin-bottom: 0.3rem;
+        }
+
+        .tip p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .warning {
+            border-left-color: var(--accent-orange);
+            background: rgba(194, 99, 44, 0.05);
+        }
+        .warning .tip-title { color: var(--accent-orange); }
+
+        /* ===================================================
+           DIVIDER
+           =================================================== */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 2rem 0;
+        }
+
+        /* ===================================================
+           FOOTER
+           =================================================== */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+        }
+
+        footer a {
+            color: var(--accent-secondary);
+            text-decoration: none;
+        }
+
+        /* ===================================================
+           RESPONSIVE
+           =================================================== */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .demo-row { grid-template-columns: 1fr; }
+        }
+
+        /* ===================================================
+           INLINE CODE
+           =================================================== */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(224, 138, 60, 0.1);
+            padding: 0.15rem 0.4rem;
+            border-radius: 5px;
+            font-size: 0.85em;
+            color: var(--accent-tertiary);
+        }
+
+        ul, ol {
+            padding-left: 1.5rem;
+        }
+        li {
+            margin-bottom: 0.3rem;
+        }
+
+        /* Tabs for Java/Python */
+        .lang-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: -1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .lang-tab {
+            padding: 0.5rem 1.25rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            color: var(--text-muted);
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .lang-tab.active {
+            background: var(--bg-code);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .lang-tab:hover:not(.active) {
+            color: var(--text-secondary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-inner">
+            <div class="nav-logo">⚡ Semillero</div>
+            <ul class="nav-links">
+                <li><a href="#que-son">¿Qué son?</a></li>
+                <li><a href="#metacaracteres">Metacaracteres</a></li>
+                <li><a href="#cuantificadores">Cuantificadores</a></li>
+                <li><a href="#clases">Clases</a></li>
+                <li><a href="#grupos">Grupos</a></li>
+                <li><a href="#demo">Demo</a></li>
+                <li><a href="#codigo">Código</a></li>
+                <li><a href="#ejercicios">Ejercicios</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ============================== HERO ============================== -->
+        <header class="hero" id="inicio">
+            <div class="hero-badge">📚 Semillero de Programación</div>
+            <h1>Expresiones<br><span class="gradient">Regulares</span></h1>
+            <p>Aprende a buscar, validar y transformar texto con patrones. Una herramienta esencial para todo programador.</p>
+            <div class="hero-regex">^[a-zA-Z0-9]+@[a-z]+\.[a-z]{2,}$</div>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- ======================== QUÉ SON ======================== -->
+        <section id="que-son">
+            <div class="section-header">
+                <div class="section-number">// 01</div>
+                <h2>¿Qué son las Expresiones Regulares?</h2>
+                <p>Una expresión regular (regex) es una secuencia de caracteres que define un <strong>patrón de búsqueda</strong>. Sirve para encontrar, validar o reemplazar texto.</p>
+            </div>
+
+            <div class="card-grid card-grid-3">
+                <div class="card">
+                    <div class="card-icon" style="background: rgba(224, 138, 60, 0.12);">🔍</div>
+                    <h3>Buscar</h3>
+                    <p>Encontrar patrones dentro de un texto. Ejemplo: todas las direcciones de correo en un documento.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background: rgba(139, 171, 63, 0.12);">✅</div>
+                    <h3>Validar</h3>
+                    <p>Verificar que un texto cumple un formato. Ejemplo: que un número de teléfono tenga 10 dígitos.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background: rgba(194, 99, 44, 0.12);">🔄</div>
+                    <h3>Reemplazar</h3>
+                    <p>Sustituir partes de un texto que coinciden con un patrón. Ejemplo: cambiar formato de fechas.</p>
+                </div>
+            </div>
+
+            <div class="tip" style="margin-top: 2rem;">
+                <div class="tip-title">💡 ¿Dónde se usan?</div>
+                <p>Editores de texto (VS Code, IntelliJ), línea de comandos (grep, sed), lenguajes de programación (Python, Java, JavaScript), validación de formularios web, y procesamiento de logs.</p>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== METACARACTERES ======================== -->
+        <section id="metacaracteres">
+            <div class="section-header">
+                <div class="section-number">// 02</div>
+                <h2>Metacaracteres</h2>
+                <p>Caracteres con significado especial que forman la base de toda expresión regular.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Símbolo</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Ejemplo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="regex-symbol">.</td>
+                            <td>Punto</td>
+                            <td class="regex-desc">Cualquier carácter (excepto salto de línea)</td>
+                            <td class="regex-example">h.la → hola, hala, h1la</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">^</td>
+                            <td>Ancla inicio</td>
+                            <td class="regex-desc">Inicio de la cadena</td>
+                            <td class="regex-example">^Hola → "Hola mundo" ✓</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">$</td>
+                            <td>Ancla fin</td>
+                            <td class="regex-desc">Final de la cadena</td>
+                            <td class="regex-example">mundo$ → "Hola mundo" ✓</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">|</td>
+                            <td>Alternativa (OR)</td>
+                            <td class="regex-desc">Una opción u otra</td>
+                            <td class="regex-example">gato|perro → gato o perro</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">\</td>
+                            <td>Escape</td>
+                            <td class="regex-desc">Trata el siguiente metacarácter como literal</td>
+                            <td class="regex-example">\. → punto literal</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">[ ]</td>
+                            <td>Clase de caracteres</td>
+                            <td class="regex-desc">Cualquier carácter dentro del conjunto</td>
+                            <td class="regex-example">[aeiou] → cualquier vocal</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">[^ ]</td>
+                            <td>Negación</td>
+                            <td class="regex-desc">Cualquier carácter que NO esté en el conjunto</td>
+                            <td class="regex-example">[^0-9] → no dígito</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tip warning" style="margin-top: 1.5rem;">
+                <div class="tip-title">⚠️ Importante</div>
+                <p>Si necesitas buscar un carácter especial como literal (por ejemplo, un punto real <code>.</code>), debes escaparlo con <code>\</code>. Ejemplo: <code>3\.14</code> busca "3.14" y no "3X14".</p>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== CUANTIFICADORES ======================== -->
+        <section id="cuantificadores">
+            <div class="section-header">
+                <div class="section-number">// 03</div>
+                <h2>Cuantificadores</h2>
+                <p>Indican cuántas veces debe repetirse el elemento anterior.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Símbolo</th>
+                            <th>Significado</th>
+                            <th>Ejemplo</th>
+                            <th>Coincide con</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="regex-symbol">*</td>
+                            <td>0 o más veces</td>
+                            <td class="regex-example">ab*c</td>
+                            <td class="regex-desc">ac, abc, abbc, abbbc…</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">+</td>
+                            <td>1 o más veces</td>
+                            <td class="regex-example">ab+c</td>
+                            <td class="regex-desc">abc, abbc, abbbc… (no ac)</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">?</td>
+                            <td>0 o 1 vez (opcional)</td>
+                            <td class="regex-example">colou?r</td>
+                            <td class="regex-desc">color, colour</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">{n}</td>
+                            <td>Exactamente n veces</td>
+                            <td class="regex-example">\d{3}</td>
+                            <td class="regex-desc">123, 456, 789</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">{n,}</td>
+                            <td>n o más veces</td>
+                            <td class="regex-example">\d{2,}</td>
+                            <td class="regex-desc">12, 123, 1234…</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">{n,m}</td>
+                            <td>Entre n y m veces</td>
+                            <td class="regex-example">\d{2,4}</td>
+                            <td class="regex-desc">12, 123, 1234</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tip" style="margin-top: 1.5rem;">
+                <div class="tip-title">💡 Greedy vs Lazy</div>
+                <p>Por defecto, los cuantificadores son <strong>greedy</strong> (codiciosos): capturan lo máximo posible. Si agregas <code>?</code> después del cuantificador (ej: <code>.*?</code>), se vuelve <strong>lazy</strong> (perezoso) y captura lo mínimo posible.</p>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== CLASES PREDEFINIDAS ======================== -->
+        <section id="clases">
+            <div class="section-header">
+                <div class="section-number">// 04</div>
+                <h2>Clases Predefinidas</h2>
+                <p>Atajos para conjuntos de caracteres que se usan frecuentemente.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Clase</th>
+                            <th>Equivale a</th>
+                            <th>Descripción</th>
+                            <th>Negación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="regex-symbol">\d</td>
+                            <td class="regex-example">[0-9]</td>
+                            <td class="regex-desc">Cualquier dígito</td>
+                            <td class="regex-symbol">\D</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">\w</td>
+                            <td class="regex-example">[a-zA-Z0-9_]</td>
+                            <td class="regex-desc">Letra, dígito o guion bajo</td>
+                            <td class="regex-symbol">\W</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">\s</td>
+                            <td class="regex-example">[ \t\n\r]</td>
+                            <td class="regex-desc">Espacio en blanco</td>
+                            <td class="regex-symbol">\S</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">\b</td>
+                            <td class="regex-example">—</td>
+                            <td class="regex-desc">Límite de palabra (word boundary)</td>
+                            <td class="regex-symbol">\B</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-grid card-grid-2" style="margin-top: 1.5rem;">
+                <div class="card">
+                    <h3>🔤 Rangos comunes</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><code>[a-z]</code> — Minúsculas</li>
+                        <li><code>[A-Z]</code> — Mayúsculas</li>
+                        <li><code>[0-9]</code> — Dígitos</li>
+                        <li><code>[a-zA-Z]</code> — Cualquier letra</li>
+                        <li><code>[a-zA-Z0-9]</code> — Alfanumérico</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>📝 Ejemplo práctico</h3>
+                    <p>Para validar un nombre de usuario que solo contenga letras, números y guion bajo, con 3 a 16 caracteres:</p>
+                    <div style="margin-top: 0.75rem; font-family: 'JetBrains Mono', monospace; color: var(--accent-tertiary); font-size: 0.9rem;">
+                        ^[a-zA-Z]\w{2,15}$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== GRUPOS ======================== -->
+        <section id="grupos">
+            <div class="section-header">
+                <div class="section-number">// 05</div>
+                <h2>Grupos y Captura</h2>
+                <p>Permiten agrupar partes del patrón para aplicar cuantificadores o extraer información.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sintaxis</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Ejemplo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="regex-symbol">( )</td>
+                            <td>Grupo de captura</td>
+                            <td class="regex-desc">Agrupa y captura el resultado</td>
+                            <td class="regex-example">(\d{3})-(\d{4})</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">(?: )</td>
+                            <td>Grupo sin captura</td>
+                            <td class="regex-desc">Agrupa sin guardar el resultado</td>
+                            <td class="regex-example">(?:https?://)</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">\1, \2</td>
+                            <td>Referencia</td>
+                            <td class="regex-desc">Referencia al grupo capturado N</td>
+                            <td class="regex-example">(\w+)\s\1 → "hola hola"</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">(?=...)</td>
+                            <td>Lookahead positivo</td>
+                            <td class="regex-desc">Verifica que sigue un patrón (sin consumirlo)</td>
+                            <td class="regex-example">\d+(?= pesos)</td>
+                        </tr>
+                        <tr>
+                            <td class="regex-symbol">(?!...)</td>
+                            <td>Lookahead negativo</td>
+                            <td class="regex-desc">Verifica que NO sigue un patrón</td>
+                            <td class="regex-example">\d+(?! pesos)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== PATRONES COMUNES ======================== -->
+        <section id="patrones">
+            <div class="section-header">
+                <div class="section-number">// 06</div>
+                <h2>Patrones Comunes</h2>
+                <p>Expresiones regulares que se usan frecuentemente en la vida real.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Uso</th>
+                            <th>Patrón</th>
+                            <th>Ejemplo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Correo electrónico</td>
+                            <td class="regex-example">^[\w.+-]+@[\w-]+\.[\w.]+$</td>
+                            <td class="regex-desc">user@mail.com</td>
+                        </tr>
+                        <tr>
+                            <td>Número de teléfono</td>
+                            <td class="regex-example">^\+?\d{1,3}[\s-]?\d{7,10}$</td>
+                            <td class="regex-desc">+57 3001234567</td>
+                        </tr>
+                        <tr>
+                            <td>Dirección IP (IPv4)</td>
+                            <td class="regex-example">\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b</td>
+                            <td class="regex-desc">192.168.1.1</td>
+                        </tr>
+                        <tr>
+                            <td>Fecha (YYYY-MM-DD)</td>
+                            <td class="regex-example">\d{4}-\d{2}-\d{2}</td>
+                            <td class="regex-desc">2026-07-15</td>
+                        </tr>
+                        <tr>
+                            <td>URL</td>
+                            <td class="regex-example">https?://[\w\-.]+(:\d+)?(/[\w\-./?%&=]*)?</td>
+                            <td class="regex-desc">https://example.com/path</td>
+                        </tr>
+                        <tr>
+                            <td>Solo letras</td>
+                            <td class="regex-example">^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$</td>
+                            <td class="regex-desc">María José</td>
+                        </tr>
+                        <tr>
+                            <td>Número entero</td>
+                            <td class="regex-example">^-?\d+$</td>
+                            <td class="regex-desc">-42, 0, 123</td>
+                        </tr>
+                        <tr>
+                            <td>Número decimal</td>
+                            <td class="regex-example">^-?\d+(\.\d+)?$</td>
+                            <td class="regex-desc">3.14, -0.5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== DEMO INTERACTIVA ======================== -->
+        <section id="demo">
+            <div class="section-header">
+                <div class="section-number">// 07</div>
+                <h2>Probador Interactivo</h2>
+                <p>Escribe una expresión regular y pruébala contra un texto en tiempo real.</p>
+            </div>
+
+            <div class="demo-container">
+                <div class="demo-row">
+                    <div>
+                        <div class="demo-label">Expresión Regular</div>
+                        <input type="text" class="demo-input" id="regexInput" value="\b\w+@\w+\.\w+\b" placeholder="Escribe tu regex aquí...">
+                    </div>
+                    <div>
+                        <div class="demo-label">Flags</div>
+                        <input type="text" class="demo-input" id="flagsInput" value="gi" placeholder="g, i, m...">
+                    </div>
+                </div>
+                <div>
+                    <div class="demo-label">Texto de prueba</div>
+                    <textarea class="demo-textarea" id="testText" placeholder="Escribe el texto aquí...">Contacto: admin@servidor.com y soporte@empresa.co
+Teléfono: 300-123-4567
+Sitio web: https://semillero.edu.co
+Fecha: 2026-07-15</textarea>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="demo-label">Resultado</div>
+                    <div class="demo-output" id="regexOutput"></div>
+                </div>
+                <div class="demo-stats">
+                    <div class="demo-stat">Coincidencias: <strong id="matchCount">0</strong></div>
+                    <div class="demo-stat">Grupos: <strong id="groupCount">0</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== CÓDIGO ======================== -->
+        <section id="codigo">
+            <div class="section-header">
+                <div class="section-number">// 08</div>
+                <h2>Código en Python y Java</h2>
+                <p>Ejemplos prácticos para usar expresiones regulares en ambos lenguajes.</p>
+            </div>
+
+            <!-- ---- Ejemplo 1: Buscar coincidencias ---- -->
+            <h3 style="margin-bottom: 1rem;">🔍 Buscar todas las coincidencias</h3>
+
+            <div class="lang-tabs" data-group="ex1">
+                <button class="lang-tab active" data-target="ex1-python">Python</button>
+                <button class="lang-tab" data-target="ex1-java">Java</button>
+            </div>
+
+            <div id="ex1-python" class="tab-content active">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-python"></span> Python — findall</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">re</span>
+
+<span class="var">texto</span> = <span class="str">"Contacto: admin@mail.com y soporte@empresa.co"</span>
+
+<span class="cmt"># Patrón para buscar correos electrónicos.</span>
+<span class="cmt"># \w+ → una o más letras/dígitos/guiones bajos.</span>
+<span class="cmt"># @   → literal arroba.</span>
+<span class="cmt"># \.  → punto literal (escapado).</span>
+<span class="var">patron</span> = <span class="rx">r"\w+@\w+\.\w+"</span>
+
+<span class="cmt"># findall() devuelve una lista con todas las coincidencias.</span>
+<span class="var">resultados</span> = <span class="var">re</span>.<span class="fn">findall</span>(<span class="var">patron</span>, <span class="var">texto</span>)
+
+<span class="kw">for</span> <span class="var">correo</span> <span class="kw">in</span> <span class="var">resultados</span>:
+    <span class="fn">print</span>(<span class="var">correo</span>)
+
+<span class="cmt"># Salida:</span>
+<span class="cmt"># admin@mail.com</span>
+<span class="cmt"># soporte@empresa.co</span>
+</pre>
+                </div>
+            </div>
+
+            <div id="ex1-java" class="tab-content">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-java"></span> Java — Pattern & Matcher</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">java.util.regex.Pattern</span>;
+<span class="imp">import</span> <span class="var">java.util.regex.Matcher</span>;
+
+<span class="kw">public class</span> <span class="cls">BuscarCorreos</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] <span class="var">args</span>) {
+
+        <span class="cls">String</span> <span class="var">texto</span> = <span class="str">"Contacto: admin@mail.com y soporte@empresa.co"</span>;
+
+        <span class="cmt">// Patrón para buscar correos electrónicos.</span>
+        <span class="cmt">// \\w+ → una o más letras/dígitos/guiones bajos.</span>
+        <span class="cmt">// @   → literal arroba.</span>
+        <span class="cmt">// \\.  → punto literal (doble escape en Java).</span>
+        <span class="cls">Pattern</span> <span class="var">patron</span> = <span class="cls">Pattern</span>.<span class="fn">compile</span>(<span class="rx">"\\w+@\\w+\\.\\w+"</span>);
+
+        <span class="cmt">// matcher() crea un buscador sobre el texto.</span>
+        <span class="cls">Matcher</span> <span class="var">buscador</span> = <span class="var">patron</span>.<span class="fn">matcher</span>(<span class="var">texto</span>);
+
+        <span class="cmt">// find() busca la siguiente coincidencia.</span>
+        <span class="kw">while</span> (<span class="var">buscador</span>.<span class="fn">find</span>()) {
+            <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="var">buscador</span>.<span class="fn">group</span>());
+        }
+
+        <span class="cmt">// Salida:</span>
+        <span class="cmt">// admin@mail.com</span>
+        <span class="cmt">// soporte@empresa.co</span>
+    }
+}
+</pre>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- ---- Ejemplo 2: Validar formato ---- -->
+            <h3 style="margin-bottom: 1rem;">✅ Validar un formato</h3>
+
+            <div class="lang-tabs" data-group="ex2">
+                <button class="lang-tab active" data-target="ex2-python">Python</button>
+                <button class="lang-tab" data-target="ex2-java">Java</button>
+            </div>
+
+            <div id="ex2-python" class="tab-content active">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-python"></span> Python — fullmatch</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">re</span>
+
+<span class="cmt"># Validar que una fecha tenga formato YYYY-MM-DD.</span>
+<span class="cmt"># ^       → inicio de la cadena.</span>
+<span class="cmt"># \d{4}   → exactamente 4 dígitos (año).</span>
+<span class="cmt"># -       → guion literal.</span>
+<span class="cmt"># \d{2}   → exactamente 2 dígitos (mes y día).</span>
+<span class="cmt"># $       → fin de la cadena.</span>
+<span class="var">patron_fecha</span> = <span class="rx">r"^\d{4}-\d{2}-\d{2}$"</span>
+
+<span class="var">fechas</span> = [<span class="str">"2026-07-15"</span>, <span class="str">"15/07/2026"</span>, <span class="str">"2026-1-5"</span>, <span class="str">"2026-12-31"</span>]
+
+<span class="kw">for</span> <span class="var">fecha</span> <span class="kw">in</span> <span class="var">fechas</span>:
+    <span class="cmt"># fullmatch() verifica que TODA la cadena coincida.</span>
+    <span class="kw">if</span> <span class="var">re</span>.<span class="fn">fullmatch</span>(<span class="var">patron_fecha</span>, <span class="var">fecha</span>):
+        <span class="fn">print</span>(<span class="kw">f</span><span class="str">"✓ {fecha} es válida"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="kw">f</span><span class="str">"✗ {fecha} no es válida"</span>)
+
+<span class="cmt"># Salida:</span>
+<span class="cmt"># ✓ 2026-07-15 es válida</span>
+<span class="cmt"># ✗ 15/07/2026 no es válida</span>
+<span class="cmt"># ✗ 2026-1-5 no es válida</span>
+<span class="cmt"># ✓ 2026-12-31 es válida</span>
+</pre>
+                </div>
+            </div>
+
+            <div id="ex2-java" class="tab-content">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-java"></span> Java — matches</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="kw">public class</span> <span class="cls">ValidarFecha</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] <span class="var">args</span>) {
+
+        <span class="cmt">// Validar que una fecha tenga formato YYYY-MM-DD.</span>
+        <span class="cls">String</span> <span class="var">patron</span> = <span class="rx">"\\d{4}-\\d{2}-\\d{2}"</span>;
+
+        <span class="cls">String</span>[] <span class="var">fechas</span> = {<span class="str">"2026-07-15"</span>, <span class="str">"15/07/2026"</span>, <span class="str">"2026-1-5"</span>, <span class="str">"2026-12-31"</span>};
+
+        <span class="kw">for</span> (<span class="cls">String</span> <span class="var">fecha</span> : <span class="var">fechas</span>) {
+            <span class="cmt">// matches() verifica que TODA la cadena coincida.</span>
+            <span class="kw">if</span> (<span class="var">fecha</span>.<span class="fn">matches</span>(<span class="var">patron</span>)) {
+                <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="str">"✓ "</span> + <span class="var">fecha</span> + <span class="str">" es válida"</span>);
+            } <span class="kw">else</span> {
+                <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="str">"✗ "</span> + <span class="var">fecha</span> + <span class="str">" no es válida"</span>);
+            }
+        }
+    }
+}
+</pre>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- ---- Ejemplo 3: Reemplazar texto ---- -->
+            <h3 style="margin-bottom: 1rem;">🔄 Reemplazar texto</h3>
+
+            <div class="lang-tabs" data-group="ex3">
+                <button class="lang-tab active" data-target="ex3-python">Python</button>
+                <button class="lang-tab" data-target="ex3-java">Java</button>
+            </div>
+
+            <div id="ex3-python" class="tab-content active">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-python"></span> Python — sub</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">re</span>
+
+<span class="var">texto</span> = <span class="str">"Hoy es 15/07/2026, mañana es 16/07/2026"</span>
+
+<span class="cmt"># Cambiar formato de DD/MM/YYYY a YYYY-MM-DD.</span>
+<span class="cmt"># Se usan grupos de captura (\d{2}) para reorganizar.</span>
+<span class="cmt"># \1 → primer grupo, \2 → segundo, \3 → tercero.</span>
+<span class="var">patron</span> = <span class="rx">r"(\d{2})/(\d{2})/(\d{4})"</span>
+<span class="var">reemplazo</span> = <span class="rx">r"\3-\2-\1"</span>
+
+<span class="var">resultado</span> = <span class="var">re</span>.<span class="fn">sub</span>(<span class="var">patron</span>, <span class="var">reemplazo</span>, <span class="var">texto</span>)
+<span class="fn">print</span>(<span class="var">resultado</span>)
+
+<span class="cmt"># Salida:</span>
+<span class="cmt"># Hoy es 2026-07-15, mañana es 2026-07-16</span>
+</pre>
+                </div>
+            </div>
+
+            <div id="ex3-java" class="tab-content">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-java"></span> Java — replaceAll</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="kw">public class</span> <span class="cls">ReemplazarFechas</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] <span class="var">args</span>) {
+
+        <span class="cls">String</span> <span class="var">texto</span> = <span class="str">"Hoy es 15/07/2026, mañana es 16/07/2026"</span>;
+
+        <span class="cmt">// Cambiar formato de DD/MM/YYYY a YYYY-MM-DD.</span>
+        <span class="cmt">// $1 → primer grupo, $2 → segundo, $3 → tercero.</span>
+        <span class="cls">String</span> <span class="var">patron</span> = <span class="rx">"(\\d{2})/(\\d{2})/(\\d{4})"</span>;
+        <span class="cls">String</span> <span class="var">reemplazo</span> = <span class="rx">"$3-$2-$1"</span>;
+
+        <span class="cls">String</span> <span class="var">resultado</span> = <span class="var">texto</span>.<span class="fn">replaceAll</span>(<span class="var">patron</span>, <span class="var">reemplazo</span>);
+        <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="var">resultado</span>);
+
+        <span class="cmt">// Salida:</span>
+        <span class="cmt">// Hoy es 2026-07-15, mañana es 2026-07-16</span>
+    }
+}
+</pre>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- ---- Ejemplo 4: Extraer grupos ---- -->
+            <h3 style="margin-bottom: 1rem;">📦 Extraer grupos de captura</h3>
+
+            <div class="lang-tabs" data-group="ex4">
+                <button class="lang-tab active" data-target="ex4-python">Python</button>
+                <button class="lang-tab" data-target="ex4-java">Java</button>
+            </div>
+
+            <div id="ex4-python" class="tab-content active">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-python"></span> Python — grupos con nombre</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">re</span>
+
+<span class="var">log</span> = <span class="str">"[2026-07-15 14:30:05] ERROR: conexión rechazada en puerto 8080"</span>
+
+<span class="cmt"># Grupos con nombre: (?P&lt;nombre&gt;...)</span>
+<span class="cmt"># Facilitan extraer partes específicas del texto.</span>
+<span class="var">patron</span> = <span class="rx">r"\[(?P&lt;fecha&gt;[\d-]+)\s(?P&lt;hora&gt;[\d:]+)\]\s(?P&lt;nivel&gt;\w+):\s(?P&lt;mensaje&gt;.+)"</span>
+
+<span class="var">match</span> = <span class="var">re</span>.<span class="fn">search</span>(<span class="var">patron</span>, <span class="var">log</span>)
+
+<span class="kw">if</span> <span class="var">match</span>:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="str">"Fecha:   {match.group('fecha')}"</span>)
+    <span class="fn">print</span>(<span class="kw">f</span><span class="str">"Hora:    {match.group('hora')}"</span>)
+    <span class="fn">print</span>(<span class="kw">f</span><span class="str">"Nivel:   {match.group('nivel')}"</span>)
+    <span class="fn">print</span>(<span class="kw">f</span><span class="str">"Mensaje: {match.group('mensaje')}"</span>)
+
+<span class="cmt"># Salida:</span>
+<span class="cmt"># Fecha:   2026-07-15</span>
+<span class="cmt"># Hora:    14:30:05</span>
+<span class="cmt"># Nivel:   ERROR</span>
+<span class="cmt"># Mensaje: conexión rechazada en puerto 8080</span>
+</pre>
+                </div>
+            </div>
+
+            <div id="ex4-java" class="tab-content">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-java"></span> Java — grupos con nombre</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">java.util.regex.*</span>;
+
+<span class="kw">public class</span> <span class="cls">ExtraerGrupos</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] <span class="var">args</span>) {
+
+        <span class="cls">String</span> <span class="var">log</span> = <span class="str">"[2026-07-15 14:30:05] ERROR: conexión rechazada en puerto 8080"</span>;
+
+        <span class="cmt">// Grupos con nombre: (?&lt;nombre&gt;...)</span>
+        <span class="cls">String</span> <span class="var">regex</span> = <span class="rx">"\\[(?&lt;fecha&gt;[\\d-]+)\\s(?&lt;hora&gt;[\\d:]+)\\]\\s(?&lt;nivel&gt;\\w+):\\s(?&lt;mensaje&gt;.+)"</span>;
+
+        <span class="cls">Matcher</span> <span class="var">m</span> = <span class="cls">Pattern</span>.<span class="fn">compile</span>(<span class="var">regex</span>).<span class="fn">matcher</span>(<span class="var">log</span>);
+
+        <span class="kw">if</span> (<span class="var">m</span>.<span class="fn">find</span>()) {
+            <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="str">"Fecha:   "</span> + <span class="var">m</span>.<span class="fn">group</span>(<span class="str">"fecha"</span>));
+            <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="str">"Hora:    "</span> + <span class="var">m</span>.<span class="fn">group</span>(<span class="str">"hora"</span>));
+            <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="str">"Nivel:   "</span> + <span class="var">m</span>.<span class="fn">group</span>(<span class="str">"nivel"</span>));
+            <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="str">"Mensaje: "</span> + <span class="var">m</span>.<span class="fn">group</span>(<span class="str">"mensaje"</span>));
+        }
+    }
+}
+</pre>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- ---- Ejemplo 5: Split ---- -->
+            <h3 style="margin-bottom: 1rem;">✂️ Dividir texto con patrones</h3>
+
+            <div class="lang-tabs" data-group="ex5">
+                <button class="lang-tab active" data-target="ex5-python">Python</button>
+                <button class="lang-tab" data-target="ex5-java">Java</button>
+            </div>
+
+            <div id="ex5-python" class="tab-content active">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-python"></span> Python — split</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">re</span>
+
+<span class="var">texto</span> = <span class="str">"manzana, naranja;  uva,  pera;banana"</span>
+
+<span class="cmt"># Dividir por comas, punto y coma, o espacios (uno o más).</span>
+<span class="cmt"># [,;\s]+ → uno o más separadores.</span>
+<span class="var">frutas</span> = <span class="var">re</span>.<span class="fn">split</span>(<span class="rx">r"[,;\s]+"</span>, <span class="var">texto</span>)
+
+<span class="fn">print</span>(<span class="var">frutas</span>)
+<span class="cmt"># ['manzana', 'naranja', 'uva', 'pera', 'banana']</span>
+</pre>
+                </div>
+            </div>
+
+            <div id="ex5-java" class="tab-content">
+                <div class="code-block" style="border-radius: 0 var(--radius) var(--radius) var(--radius);">
+                    <div class="code-header">
+                        <div class="code-lang"><span class="dot dot-java"></span> Java — split</div>
+                        <button class="code-copy" onclick="copyCode(this)">Copiar</button>
+                    </div>
+<pre>
+<span class="imp">import</span> <span class="var">java.util.Arrays</span>;
+
+<span class="kw">public class</span> <span class="cls">DividirTexto</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] <span class="var">args</span>) {
+
+        <span class="cls">String</span> <span class="var">texto</span> = <span class="str">"manzana, naranja;  uva,  pera;banana"</span>;
+
+        <span class="cmt">// Dividir por comas, punto y coma, o espacios.</span>
+        <span class="cls">String</span>[] <span class="var">frutas</span> = <span class="var">texto</span>.<span class="fn">split</span>(<span class="rx">"[,;\\s]+"</span>);
+
+        <span class="cls">System</span>.<span class="var">out</span>.<span class="fn">println</span>(<span class="cls">Arrays</span>.<span class="fn">toString</span>(<span class="var">frutas</span>));
+        <span class="cmt">// [manzana, naranja, uva, pera, banana]</span>
+    }
+}
+</pre>
+                </div>
+            </div>
+
+            <div class="tip" style="margin-top: 2rem;">
+                <div class="tip-title">💡 Diferencia clave: Java vs Python</div>
+                <p>En Java se usa <strong>doble backslash</strong> (<code>\\d</code>) porque el string de Java ya interpreta <code>\</code> como escape. En Python se usa <strong>raw string</strong> (<code>r"..."</code>) para evitar este problema.</p>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== EJERCICIOS ======================== -->
+        <section id="ejercicios">
+            <div class="section-header">
+                <div class="section-number">// 09</div>
+                <h2>Ejercicios</h2>
+                <p>Practica escribiendo tus propias expresiones regulares. Haz clic en "Ver solución" para comprobar.</p>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-num">1</div>
+                    <h4>Validar número de teléfono colombiano</h4>
+                </div>
+                <p>Escribe una regex que valide números como <code>3001234567</code> o <code>300-123-4567</code> (10 dígitos, opcionalmente separados con guiones).</p>
+                <div class="exercise-solution">
+                    <button class="exercise-toggle" onclick="toggleSolution(this)">Ver solución</button>
+                    <div class="exercise-answer"><span class="rx">^\d{3}-?\d{3}-?\d{4}$</span></div>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-num">2</div>
+                    <h4>Extraer hashtags</h4>
+                </div>
+                <p>Escribe una regex que encuentre todos los hashtags en un texto. Ejemplo: <code>#programación #semillero2026</code></p>
+                <div class="exercise-solution">
+                    <button class="exercise-toggle" onclick="toggleSolution(this)">Ver solución</button>
+                    <div class="exercise-answer"><span class="rx">#\w+</span></div>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-num">3</div>
+                    <h4>Validar contraseña fuerte</h4>
+                </div>
+                <p>Al menos 8 caracteres, una mayúscula, una minúscula, un dígito y un carácter especial.</p>
+                <div class="exercise-solution">
+                    <button class="exercise-toggle" onclick="toggleSolution(this)">Ver solución</button>
+                    <div class="exercise-answer"><span class="rx">^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$</span></div>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-num">4</div>
+                    <h4>Encontrar palabras duplicadas</h4>
+                </div>
+                <p>Escribe una regex que detecte palabras repetidas consecutivas. Ejemplo: "el el gato" → detecta "el el".</p>
+                <div class="exercise-solution">
+                    <button class="exercise-toggle" onclick="toggleSolution(this)">Ver solución</button>
+                    <div class="exercise-answer"><span class="rx">\b(\w+)\s+\1\b</span></div>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-num">5</div>
+                    <h4>Extraer dominio de una URL</h4>
+                </div>
+                <p>De <code>https://www.ejemplo.com/pagina</code>, extraer solo <code>www.ejemplo.com</code>.</p>
+                <div class="exercise-solution">
+                    <button class="exercise-toggle" onclick="toggleSolution(this)">Ver solución</button>
+                    <div class="exercise-answer"><span class="rx">https?://([\w.-]+)</span> <span style="color: var(--text-muted);">— grupo 1 tiene el dominio</span></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ======================== RECURSOS ======================== -->
+        <section id="recursos">
+            <div class="section-header">
+                <div class="section-number">// 10</div>
+                <h2>Recursos Útiles</h2>
+            </div>
+
+            <div class="card-grid card-grid-3">
+                <a href="https://regex101.com" target="_blank" style="text-decoration: none;">
+                    <div class="card">
+                        <div class="card-icon" style="background: rgba(224, 138, 60, 0.12);">🧪</div>
+                        <h3>Regex101</h3>
+                        <p>Probador online con explicación en tiempo real de cada parte de tu regex.</p>
+                    </div>
+                </a>
+                <a href="https://regexone.com" target="_blank" style="text-decoration: none;">
+                    <div class="card">
+                        <div class="card-icon" style="background: rgba(139, 171, 63, 0.12);">📖</div>
+                        <h3>RegexOne</h3>
+                        <p>Tutorial interactivo paso a paso. Ideal para aprender desde cero.</p>
+                    </div>
+                </a>
+                <a href="https://regexlearn.com" target="_blank" style="text-decoration: none;">
+                    <div class="card">
+                        <div class="card-icon" style="background: rgba(194, 99, 44, 0.12);">🎮</div>
+                        <h3>RegexLearn</h3>
+                        <p>Aprende regex de forma gamificada con ejercicios progresivos.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Semillero de Programación — Expresiones Regulares</p>
+            <p style="margin-top: 0.5rem;">Herramientas recomendadas: <a href="https://regex101.com" target="_blank">regex101.com</a></p>
+        </div>
+    </footer>
+
+    <!-- ================================================================
+         JAVASCRIPT
+         ================================================================ -->
+    <script>
+        // ========================
+        // Tabs (Python / Java)
+        // ========================
+        document.querySelectorAll('.lang-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const group = tab.closest('.lang-tabs').dataset.group;
+                const target = tab.dataset.target;
+
+                // Desactivar todas las tabs del grupo.
+                tab.closest('.lang-tabs').querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                // Mostrar el contenido correspondiente.
+                document.querySelectorAll(`[id^="${group}-"]`).forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // ========================
+        // Demo interactiva
+        // ========================
+        const regexInput = document.getElementById('regexInput');
+        const flagsInput = document.getElementById('flagsInput');
+        const testText = document.getElementById('testText');
+        const regexOutput = document.getElementById('regexOutput');
+        const matchCount = document.getElementById('matchCount');
+        const groupCount = document.getElementById('groupCount');
+
+        function updateDemo() {
+            const text = testText.value;
+            const flags = flagsInput.value;
+
+            try {
+                const regex = new RegExp(regexInput.value, flags);
+                let result = '';
+                let count = 0;
+                let groups = 0;
+                let lastIndex = 0;
+
+                // Para evitar loops infinitos con regex vacías.
+                if (regexInput.value === '') {
+                    regexOutput.innerHTML = text;
+                    matchCount.textContent = '0';
+                    groupCount.textContent = '0';
+                    return;
+                }
+
+                const allMatches = [...text.matchAll(new RegExp(regexInput.value, flags.includes('g') ? flags : flags + 'g'))];
+
+                if (allMatches.length === 0) {
+                    regexOutput.innerHTML = escapeHtml(text);
+                    matchCount.textContent = '0';
+                    groupCount.textContent = '0';
+                    return;
+                }
+
+                count = allMatches.length;
+                groups = allMatches[0].length - 1;
+
+                allMatches.forEach(match => {
+                    const start = match.index;
+                    const end = start + match[0].length;
+                    result += escapeHtml(text.slice(lastIndex, start));
+                    result += `<span class="match">${escapeHtml(match[0])}</span>`;
+                    lastIndex = end;
+                });
+                result += escapeHtml(text.slice(lastIndex));
+
+                regexOutput.innerHTML = result;
+                matchCount.textContent = count;
+                groupCount.textContent = groups;
+
+            } catch (e) {
+                regexOutput.innerHTML = `<span style="color: var(--accent-red);">Error: ${escapeHtml(e.message)}</span>`;
+                matchCount.textContent = '0';
+                groupCount.textContent = '0';
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        regexInput.addEventListener('input', updateDemo);
+        flagsInput.addEventListener('input', updateDemo);
+        testText.addEventListener('input', updateDemo);
+
+        // Ejecutar al cargar.
+        updateDemo();
+
+        // ========================
+        // Copiar código
+        // ========================
+        function copyCode(btn) {
+            const pre = btn.closest('.code-block').querySelector('pre');
+            const text = pre.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = '¡Copiado!';
+                setTimeout(() => btn.textContent = 'Copiar', 2000);
+            });
+        }
+
+        // ========================
+        // Mostrar/ocultar soluciones
+        // ========================
+        function toggleSolution(btn) {
+            const answer = btn.nextElementSibling;
+            answer.classList.toggle('show');
+            btn.textContent = answer.classList.contains('show') ? 'Ocultar' : 'Ver solución';
+        }
+    </script>
+</body>
+</html>
