@@ -1,0 +1,3 @@
+[submodule "bit mask"]
+	path = bit mask
+	url = https://github.com/sebastianzapatar/bitmask.git
