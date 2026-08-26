@@ -32,3 +32,6 @@ build/
 # ==========================
 .DS_Store
 Thumbs.db
+
+# Archivos temporales de documentos procesados
+.firecrawl/

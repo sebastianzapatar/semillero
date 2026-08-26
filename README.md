@@ -9,6 +9,9 @@ semillero/
 ├── clases/
 │   └── regex/
 │       └── presentacion.html   # Clase interactiva de expresiones regulares
+├── compentencia/
+│   ├── presentacion.html       # Soluciones explicadas de nueve problemas UVA
+│   └── soluciones/             # Implementaciones en Java y Python
 ├── java/
 │   ├── Main.java                # Plantilla en Java con FastScanner
 │   └── RegexEjemplos.java       # Ejemplos prácticos de regex en Java
@@ -83,3 +86,7 @@ Los ejemplos de código de esa clase también están disponibles como archivos e
 javac java/RegexEjemplos.java && java -cp java RegexEjemplos
 python3 python/RegexEjemplos.py
 ```
+
+### Ejercicios de competencia
+
+`compentencia/presentacion.html` explica las ideas, algoritmos y complejidades de los nueve enunciados incluidos. Cada ejercicio tiene una solución ejecutable en Java y otra en Python dentro de `compentencia/soluciones/<número>/`.

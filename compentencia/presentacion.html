@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Soluciones explicadas en Java y Python para nueve problemas de programación competitiva.">
+    <title>Reto de Competencia — Semillero de Programación EIA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;family=Poppins:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #00192e;
+            --dark: #061c2a;
+            --panel: #0b2a3d;
+            --teal: #21b8d2;
+            --green: #56bbb2;
+            --pink: #e61b74;
+            --yellow: #fdeb1e;
+            --white: #f8fbff;
+            --muted: #9db2c2;
+            --border: rgba(33, 184, 210, .22);
+            --font: "Poppins", system-ui, sans-serif;
+            --mono: "Fira Code", ui-monospace, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        body { background: var(--dark); color: var(--white); font-family: var(--font); }
+        button, a { font: inherit; }
+
+        .deck {
+            display: flex;
+            width: max-content;
+            height: 100vh;
+            transition: transform .65s cubic-bezier(.65, 0, .35, 1);
+        }
+
+        .slide {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            padding: 86px clamp(24px, 6vw, 88px) 96px;
+            overflow-y: auto;
+            background:
+                radial-gradient(circle at 12% 85%, rgba(33,184,210,.12), transparent 34%),
+                radial-gradient(circle at 88% 14%, rgba(230,27,116,.09), transparent 30%),
+                linear-gradient(135deg, var(--dark), var(--navy));
+        }
+
+        .slide::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .18;
+            background-image:
+                linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+            background-size: 52px 52px;
+        }
+
+        .slide::-webkit-scrollbar { width: 6px; }
+        .slide::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 8px; }
+
+        .topbar {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            min-height: 62px;
+            padding: 14px clamp(24px, 4vw, 56px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            background: rgba(0,25,46,.48);
+            backdrop-filter: blur(14px);
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+        .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--green)); box-shadow: 0 0 22px var(--teal); }
+        .slide-number { color: var(--teal); font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; }
+
+        .content { position: relative; z-index: 1; width: min(1180px, 100%); margin: 0 auto; }
+        .cover { display: grid; place-items: center; text-align: center; }
+        .cover .content { max-width: 980px; }
+        .eyebrow { color: var(--teal); font-family: var(--mono); font-size: .82rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 16px; }
+        h1 { font-size: clamp(2.7rem, 7vw, 6rem); font-weight: 900; line-height: .98; letter-spacing: -.055em; }
+        h2 { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
+        h3 { font-size: 1rem; color: var(--teal); margin-bottom: 9px; }
+        .gradient { background: linear-gradient(120deg, var(--teal), var(--green), var(--yellow)); -webkit-background-clip: text; color: transparent; }
+        .lead { max-width: 760px; margin: 22px auto 0; color: var(--muted); font-size: clamp(1rem, 1.7vw, 1.25rem); }
+        .badges { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
+        .badge { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: rgba(33,184,210,.08); color: #c7f7ff; font-size: .82rem; }
+
+        .title-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+        .problem-id { color: var(--pink); font-family: var(--mono); font-weight: 600; }
+        .topic { color: var(--muted); text-align: right; font-size: .88rem; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .card { background: rgba(11,42,61,.78); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 16px 45px rgba(0,0,0,.16); }
+        .card p, .card li { color: #c3d2dc; font-size: .92rem; line-height: 1.62; }
+        .card ul, .card ol { padding-left: 20px; }
+        .card li + li { margin-top: 7px; }
+        .wide { grid-column: 1 / -1; }
+        .idea { border-left: 4px solid var(--yellow); }
+        .complexity { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+        .complexity code { color: var(--yellow); background: rgba(253,235,30,.08); border: 1px solid rgba(253,235,30,.18); padding: 6px 10px; border-radius: 8px; }
+
+        code, pre { font-family: var(--mono); }
+        pre { margin-top: 12px; padding: 16px; overflow: auto; border-radius: 12px; background: #03111b; border: 1px solid rgba(255,255,255,.08); color: #d9f7fb; font-size: clamp(.68rem, 1vw, .82rem); line-height: 1.55; }
+        .formula { font-family: var(--mono); color: var(--yellow); font-size: clamp(.9rem, 1.6vw, 1.1rem); margin: 10px 0; }
+        .warning { color: #ffd0e5 !important; }
+
+        .source-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+        .source-links a { text-decoration: none; color: var(--white); padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border); background: rgba(33,184,210,.08); transition: .2s; }
+        .source-links a:hover { transform: translateY(-2px); border-color: var(--teal); }
+
+        .agenda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+        .agenda a { display: block; color: var(--white); text-decoration: none; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: rgba(11,42,61,.72); }
+        .agenda strong { display: block; color: var(--teal); font-family: var(--mono); margin-bottom: 4px; }
+        .agenda span { color: var(--muted); font-size: .82rem; }
+
+        .controls {
+            position: fixed;
+            z-index: 20;
+            left: 50%; bottom: 18px;
+            transform: translateX(-50%);
+            display: flex; align-items: center; gap: 12px;
+            padding: 9px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(0,25,46,.88);
+            backdrop-filter: blur(16px);
+        }
+        .controls button { width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer; color: var(--white); background: rgba(255,255,255,.08); font-size: 1.15rem; }
+        .controls button:hover { background: var(--teal); color: var(--navy); }
+        .progress { width: clamp(100px, 18vw, 240px); height: 5px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; }
+        .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--yellow)); transition: width .45s; }
+        .counter { min-width: 52px; color: var(--muted); font: .75rem var(--mono); text-align: center; }
+
+        kbd { border: 1px solid rgba(255,255,255,.18); border-bottom-width: 3px; border-radius: 7px; padding: 3px 7px; font-family: var(--mono); color: var(--teal); }
+        .closing-list { max-width: 760px; margin: 28px auto; text-align: left; }
+        .closing-list li { margin: 12px 0; color: #c3d2dc; }
+
+        @media (max-width: 820px) {
+            .slide { padding: 82px 20px 100px; }
+            .grid, .grid.three, .agenda { grid-template-columns: 1fr; }
+            .title-row { align-items: start; flex-direction: column; }
+            .topic { text-align: left; }
+            .topbar { padding-inline: 20px; }
+            .brand span:last-child { display: none; }
+        }
+    </style>
+</head>
+<body>
+<main class="deck" id="deck">
+    <section class="slide cover">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Semillero de Programación EIA</span></div><span class="slide-number">00 / 11</span></div>
+        <div class="content">
+            <p class="eyebrow">Programación competitiva · UVA / ICPC</p>
+            <h1>Nueve problemas.<br><span class="gradient">Dos lenguajes.</span></h1>
+            <p class="lead">De gramáticas y palíndromos a grafos, geometría y recurrencias de orden 100. Cada solución está implementada en Java y Python.</p>
+            <div class="badges"><span class="badge">9 enunciados</span><span class="badge">18 soluciones</span><span class="badge">Java + Python</span></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Mapa de la sesión</span></div><span class="slide-number">01 / 11</span></div>
+        <div class="content">
+            <p class="eyebrow">Agenda</p><h2>Un recorrido por <span class="gradient">cinco técnicas</span></h2>
+            <div class="agenda">
+                <a href="#" data-go="2"><strong>10058</strong><span>Gramática regular</span></a>
+                <a href="#" data-go="3"><strong>10059</strong><span>Bisectores de rectas</span></a>
+                <a href="#" data-go="4"><strong>1112</strong><span>Dijkstra invertido</span></a>
+                <a href="#" data-go="5"><strong>13298</strong><span>Kitamasa</span></a>
+                <a href="#" data-go="6"><strong>336</strong><span>BFS limitado</span></a>
+                <a href="#" data-go="7"><strong>343</strong><span>Cambio de base</span></a>
+                <a href="#" data-go="8"><strong>401</strong><span>Palíndromos espejo</span></a>
+                <a href="#" data-go="9"><strong>439</strong><span>BFS en ajedrez</span></a>
+                <a href="#" data-go="10"><strong>440</strong><span>Josephus</span></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Cadenas</span></div><span class="slide-number">02 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 10058</p><h2>Jimmy's Riddles</h2></div><p class="topic">Gramática regular · Regex</p></div>
+            <div class="grid">
+                <article class="card"><h3>¿Qué pide?</h3><p>Decidir si cada línea pertenece exactamente a la gramática dada: actores, listas unidas por <code>and</code>, una acción y varias acciones separadas por coma.</p></article>
+                <article class="card idea"><h3>Idea clave</h3><p>No hay recursión anidada: las producciones recursivas solo representan repeticiones. Por eso toda la gramática puede convertirse en una expresión regular anclada de inicio a fin.</p></article>
+                <article class="card"><h3>Construcción</h3><pre>NOUN   = tom|jerry|...|mouse
+ACTOR  = (a|the)? NOUN
+LIST   = ACTOR (and ACTOR)*
+ACTION = LIST VERB LIST
+STMT   = ACTION (, ACTION)*</pre></article>
+                <article class="card"><h3>Punto delicado</h3><p>Se usa coincidencia completa, no búsqueda parcial. Así rechazamos palabras extra, comas mal ubicadas y actores incompletos.</p><div class="complexity"><code>Tiempo O(L)</code><code>Memoria O(1)</code></div></article>
+            </div>
+            <div class="source-links"><a href="10058.pdf">Enunciado PDF</a><a href="soluciones/10058/python/main.py">Python</a><a href="soluciones/10058/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Geometría</span></div><span class="slide-number">03 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 10059</p><h2>The Hazard of CSE Department!</h2></div><p class="topic">Geometría analítica · Bisectores</p></div>
+            <div class="grid">
+                <article class="card idea"><h3>Observación</h3><p>Como B y D están a la misma distancia de A, y C y E también, la intersección P siempre queda sobre un bisector del ángulo formado por AC y AE. Una recta representa dos direcciones, por eso aparecen dos respuestas.</p></article>
+                <article class="card"><h3>Fórmula</h3><p>Para <code>L₁ = px+qy+r</code> y <code>L₂ = sx+ty+u</code>:</p><p class="formula">L₁ / √(p²+q²) = ± L₂ / √(s²+t²)</p><p>Se expanden ambas opciones y se normaliza el coeficiente de mayor valor absoluto a 1.</p></article>
+                <article class="card"><h3>Casos sin ecuación</h3><ul><li>Las rectas son paralelas: A está en el infinito.</li><li><code>d = 0</code>, <code>e = 0</code> o <code>d = e</code>: la construcción no determina un P único.</li><li>Alguna entrada no representa una recta válida.</li></ul></article>
+                <article class="card"><h3>Orden y precisión</h3><p>Las dos rectas se ordenan por su ángulo de dirección en <code>[0, π)</code>. Los valores cercanos a cero se limpian para evitar imprimir <code>-0.000</code>.</p><div class="complexity"><code>Tiempo O(1)</code><code>Memoria O(1)</code></div></article>
+            </div>
+            <div class="source-links"><a href="10059.pdf">Enunciado PDF</a><a href="soluciones/10059/python/main.py">Python</a><a href="soluciones/10059/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Grafos ponderados</span></div><span class="slide-number">04 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 1112</p><h2>Mice and Maze</h2></div><p class="topic">Dijkstra · Grafo invertido</p></div>
+            <div class="grid">
+                <article class="card"><h3>Enfoque lento</h3><p>Ejecutar un camino mínimo desde cada celda hacia la salida repite casi todo el trabajo hasta 100 veces.</p></article>
+                <article class="card idea"><h3>Cambio de perspectiva</h3><p>Invertimos cada arco <code>a → b</code> como <code>b → a</code>. Un único Dijkstra desde la salida calcula cuánto tarda cada ratón en llegar a ella en el grafo original.</p></article>
+                <article class="card wide"><h3>Algoritmo</h3><ol><li>Crear el grafo con todos los arcos invertidos.</li><li>Ejecutar Dijkstra desde la celda de salida.</li><li>Contar distancias menores o iguales a T.</li></ol><pre>for a, b, cost in edges:
+    reversed_graph[b].append((a, cost))
+distance = dijkstra(reversed_graph, exit)
+answer = count(d &lt;= time_limit)</pre><div class="complexity"><code>Tiempo O((N+M) log N)</code><code>Memoria O(N+M)</code></div></article>
+            </div>
+            <div class="source-links"><a href="1112.pdf">Enunciado PDF</a><a href="soluciones/1112/python/main.py">Python</a><a href="soluciones/1112/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Recurrencias</span></div><span class="slide-number">05 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">ICPC 13298</p><h2>A Fibonacci Family Formula</h2></div><p class="topic">Kitamasa · Exponenciación binaria</p></div>
+            <div class="grid">
+                <article class="card"><h3>El obstáculo</h3><p><code>n</code> llega a 10¹⁵. Una DP de izquierda a derecha es imposible, y elevar una matriz de 100×100 cuesta demasiado.</p></article>
+                <article class="card idea"><h3>Kitamasa</h3><p>Expresamos <code>fₙ</code> como combinación de los primeros k términos. Calculamos los coeficientes elevando el polinomio <code>x</code> a <code>n</code> con exponenciación binaria.</p></article>
+                <article class="card"><h3>Reducción</h3><p>La recurrencia produce el polinomio característico:</p><p class="formula">xᵏ = xᵏ⁻¹ + xᵏ⁻² + ··· + 1</p><p>Cada grado ≥ k se reparte entre los k grados anteriores, siempre módulo 1 000 000 009.</p></article>
+                <article class="card"><h3>Valores iniciales</h3><p><code>f₀=1</code>, <code>f₁=1</code> y, mientras <code>i&lt;k</code>, <code>fᵢ=2ⁱ⁻¹</code>. El caso <code>k=1</code> vale siempre 1.</p><div class="complexity"><code>Tiempo O(k² log n)</code><code>Memoria O(k)</code></div></article>
+            </div>
+            <div class="source-links"><a href="13298.pdf">Enunciado PDF</a><a href="soluciones/13298/python/main.py">Python</a><a href="soluciones/13298/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Grafos no ponderados</span></div><span class="slide-number">06 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 336</p><h2>A Node Too Far</h2></div><p class="topic">BFS · TTL</p></div>
+            <div class="grid">
+                <article class="card idea"><h3>Idea</h3><p>TTL es exactamente el número máximo de aristas permitidas. BFS visita los nodos por capas, así que la primera distancia calculada para cada nodo es mínima.</p></article>
+                <article class="card"><h3>Etiquetas arbitrarias</h3><p>Los nodos no están numerados de 1 a N. Se usa un mapa de adyacencia; el número total de nodos es la cantidad de claves distintas.</p></article>
+                <article class="card wide"><h3>Por cada consulta</h3><ol><li>Iniciar BFS desde el nodo pedido, aunque no exista en la red.</li><li>No expandir nodos cuya distancia ya sea TTL.</li><li>Restar los nodos alcanzados al total de nodos de la red.</li></ol><p class="warning">Si el origen no existe, ningún nodo de la red es alcanzable.</p><div class="complexity"><code>Tiempo O(V+E) por consulta</code><code>Memoria O(V)</code></div></article>
+            </div>
+            <div class="source-links"><a href="336.pdf">Enunciado PDF</a><a href="soluciones/336/python/main.py">Python</a><a href="soluciones/336/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Números</span></div><span class="slide-number">07 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 343</p><h2>What Base Is This?</h2></div><p class="topic">Bases 2..36 · Enteros grandes</p></div>
+            <div class="grid">
+                <article class="card"><h3>Base mínima válida</h3><p>Una cifra con valor máximo <code>d</code> exige base al menos <code>d+1</code>; la base nunca baja de 2. Por ejemplo, <code>A</code> empieza en base 11.</p></article>
+                <article class="card idea"><h3>Búsqueda pequeña</h3><p>Solo existen 35 bases posibles. Guardamos el valor de Y para cada base válida y luego recorremos las bases de X en orden hasta hallar una igualdad.</p></article>
+                <article class="card"><h3>Sin desbordamiento</h3><p>Python usa enteros arbitrarios. Java usa <code>BigInteger</code>, así la conversión sigue siendo correcta aunque el numeral sea largo.</p></article>
+                <article class="card"><h3>Orden mínimo</h3><p><code>putIfAbsent</code> conserva la primera —y por tanto menor— base de Y para cada valor. El primer éxito de X da también su menor base.</p><div class="complexity"><code>Tiempo O(35·L)</code><code>Memoria O(35)</code></div></article>
+            </div>
+            <div class="source-links"><a href="343.pdf">Enunciado PDF</a><a href="soluciones/343/python/main.py">Python</a><a href="soluciones/343/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Cadenas</span></div><span class="slide-number">08 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 401</p><h2>Palindromes</h2></div><p class="topic">Dos verificaciones simultáneas</p></div>
+            <div class="grid">
+                <article class="card"><h3>Palíndromo regular</h3><p>Comparamos <code>s[i]</code> con <code>s[n-1-i]</code>. No se transforma ninguna letra.</p></article>
+                <article class="card"><h3>Cadena espejo</h3><p>Comparamos <code>s[i]</code> con el reflejo de <code>s[n-1-i]</code>. Una tabla codifica pares como <code>E↔3</code>, <code>J↔L</code> y <code>S↔2</code>.</p></article>
+                <article class="card idea wide"><h3>Una pasada, cuatro resultados</h3><pre>palindrome = all(s[i] == s[n-1-i])
+mirrored   = all(s[i] == mirror[s[n-1-i]])
+
+(False, False) → not a palindrome
+(True,  False) → regular palindrome
+(False, True ) → mirrored string
+(True,  True ) → mirrored palindrome</pre><p class="warning">El formato exige una línea vacía después de cada respuesta.</p><div class="complexity"><code>Tiempo O(L)</code><code>Memoria O(1)</code></div></article>
+            </div>
+            <div class="source-links"><a href="401.pdf">Enunciado PDF</a><a href="soluciones/401/python/main.py">Python</a><a href="soluciones/401/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Camino mínimo</span></div><span class="slide-number">09 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 439</p><h2>Knight Moves</h2></div><p class="topic">BFS · Tablero 8×8</p></div>
+            <div class="grid">
+                <article class="card idea"><h3>Modelado</h3><p>Cada casilla es un nodo y cada movimiento legal del caballo es una arista de costo 1. El problema se convierte directamente en camino mínimo no ponderado.</p></article>
+                <article class="card"><h3>Conversión</h3><p><code>a1 → (0,0)</code>, <code>h8 → (7,7)</code>. Desde cada casilla se prueban las ocho combinaciones <code>(±1,±2)</code> y <code>(±2,±1)</code>.</p></article>
+                <article class="card wide"><h3>Por qué BFS</h3><p>La cola procesa primero todos los caminos de longitud d antes de cualquiera de longitud d+1. Al sacar el destino de la cola, su distancia ya es óptima.</p><pre>MOVES = [(1,2), (2,1), (-1,2), (-2,1),
+         (1,-2), (2,-1), (-1,-2), (-2,-1)]</pre><div class="complexity"><code>Máximo 64 nodos</code><code>Tiempo y memoria O(1)</code></div></article>
+            </div>
+            <div class="source-links"><a href="439.pdf">Enunciado PDF</a><a href="soluciones/439/python/main.py">Python</a><a href="soluciones/439/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Simulación matemática</span></div><span class="slide-number">10 / 11</span></div>
+        <div class="content">
+            <div class="title-row"><div><p class="problem-id">UVA 440</p><h2>Eeny Meeny Moo</h2></div><p class="topic">Problema de Josephus</p></div>
+            <div class="grid">
+                <article class="card"><h3>Transformación</h3><p>La ciudad 1 se elimina siempre primero. Quedan <code>n−1</code> ciudades y la ciudad 2 ocupa el índice 0. Necesitamos que ese índice sea el sobreviviente de Josephus.</p></article>
+                <article class="card idea"><h3>Recurrencia</h3><p class="formula">J(1,m)=0<br>J(k,m)=(J(k−1,m)+m) mod k</p><p>Un valor m sirve si <code>J(n−1,m)=0</code>. Probamos m desde 1 y detenemos en el primero.</p></article>
+                <article class="card"><h3>Ventaja</h3><p>No construimos ni modificamos una lista circular. Cada candidato se comprueba usando solo un entero.</p></article>
+                <article class="card"><h3>Complejidad</h3><p>Si la respuesta es m, se evalúan m candidatos y cada uno recorre tamaños de 2 a n−1.</p><div class="complexity"><code>Tiempo O(m·n)</code><code>Memoria O(1)</code></div></article>
+            </div>
+            <div class="source-links"><a href="440.pdf">Enunciado PDF</a><a href="soluciones/440/python/main.py">Python</a><a href="soluciones/440/java/Main.java">Java</a></div>
+        </div>
+    </section>
+
+    <section class="slide cover">
+        <div class="topbar"><div class="brand"><i class="brand-dot"></i><span>Cierre</span></div><span class="slide-number">11 / 11</span></div>
+        <div class="content">
+            <p class="eyebrow">Patrones que se repiten</p>
+            <h2>Primero modelar.<br><span class="gradient">Después programar.</span></h2>
+            <ul class="closing-list">
+                <li>Invertir un grafo puede convertir muchas fuentes en una sola ejecución.</li>
+                <li>Una gramática aparentemente recursiva puede ser solo una repetición regular.</li>
+                <li>Las restricciones grandes suelen pedir álgebra, no una simulación más rápida.</li>
+                <li>En jueces en línea, formato, precisión y casos degenerados también son algoritmo.</li>
+            </ul>
+            <p class="lead">Usa <kbd>←</kbd> <kbd>→</kbd>, la rueda o desliza para volver a cualquier solución.</p>
+        </div>
+    </section>
+</main>
+
+<nav class="controls" aria-label="Controles de la presentación">
+    <button id="previous" aria-label="Diapositiva anterior">←</button>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+    <span class="counter" id="counter">1 / 12</span>
+    <button id="next" aria-label="Diapositiva siguiente">→</button>
+</nav>
+
+<script>
+    const deck = document.getElementById('deck');
+    const slides = [...document.querySelectorAll('.slide')];
+    const progress = document.getElementById('progress');
+    const counter = document.getElementById('counter');
+    let current = 0;
+    let wheelLocked = false;
+    let touchStart = 0;
+
+    function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        deck.style.transform = `translateX(-${current * 100}vw)`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        slides[current].scrollTop = 0;
+    }
+
+    document.getElementById('previous').addEventListener('click', () => show(current - 1));
+    document.getElementById('next').addEventListener('click', () => show(current + 1));
+    document.querySelectorAll('[data-go]').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        show(Number(link.dataset.go));
+    }));
+
+    document.addEventListener('keydown', event => {
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+    });
+
+    document.addEventListener('wheel', event => {
+        const slide = slides[current];
+        const canScrollDown = slide.scrollTop + slide.clientHeight < slide.scrollHeight - 2;
+        const canScrollUp = slide.scrollTop > 2;
+        if ((event.deltaY > 0 && canScrollDown) || (event.deltaY < 0 && canScrollUp)) return;
+        if (wheelLocked || Math.abs(event.deltaY) < 18) return;
+        wheelLocked = true;
+        show(current + Math.sign(event.deltaY));
+        setTimeout(() => wheelLocked = false, 650);
+    }, { passive: true });
+
+    document.addEventListener('touchstart', event => touchStart = event.changedTouches[0].clientX, { passive: true });
+    document.addEventListener('touchend', event => {
+        const delta = touchStart - event.changedTouches[0].clientX;
+        if (Math.abs(delta) > 55) show(current + Math.sign(delta));
+    }, { passive: true });
+
+    show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programación Dinámica — Semillero de Programación EIA</title>
+    <meta name="description" content="Presentación detallada sobre Programación Dinámica para el Semillero de Programación Competitiva.">
+    <link rel="icon" href="eia-favicon.webp" type="image/webp">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --eia-teal: #21B8D2;
+            --eia-green: #56BBB2;
+            --eia-pink: #E61B74;
+            --eia-yellow: #FDEB1E;
+            --eia-navy: #071d2b;
+            --eia-dark: #04131d;
+            --eia-gray: #102d3e;
+            --eia-light-gray: #c5d3dc;
+            --gradient-main: linear-gradient(145deg, #04131d 0%, #082436 58%, #0b3042 100%);
+            --gradient-teal: linear-gradient(135deg, var(--eia-teal), var(--eia-green));
+            --gradient-pink: linear-gradient(135deg, var(--eia-pink), #ff4da6);
+            --font-main: 'Poppins', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; overflow: hidden; }
+        body { font-family: var(--font-main); background: var(--eia-dark); color: var(--eia-white); overflow: hidden; height: 100vh; width: 100vw; }
+
+        .slides-wrapper { display: flex; width: max-content; height: 100vh; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+        .slide { width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: clamp(76px, 8vh, 104px) clamp(44px, 6vw, 96px) 92px; position: relative; overflow-y: auto; overflow-x: hidden; z-index: 1; }
+        .slide::-webkit-scrollbar { width: 6px; }
+        .slide::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .slide::-webkit-scrollbar-thumb { background: var(--eia-teal); border-radius: 3px; }
+
+        .slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 78%); pointer-events: none; z-index: 0; }
+        .slide > * { position: relative; z-index: 1; }
+
+        .slide--cover { background: var(--gradient-main); justify-content: center; }
+        .slide--dark { background: var(--gradient-main); }
+        .slide--teal { background: linear-gradient(135deg, #0a2e4a 0%, var(--eia-navy) 100%); }
+        .slide--accent { background: linear-gradient(135deg, var(--eia-dark) 0%, #0d3350 100%); }
+
+        .slide-header { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(28px, 4vw, 56px); z-index: 10; border-bottom: 1px solid rgba(255,255,255,.07); background: linear-gradient(to bottom, rgba(4,19,29,.92), rgba(4,19,29,.62), transparent); }
+        .eia-brand { display: flex; align-items: center; gap: 12px; }
+        .eia-brand img { height: 46px; max-width: 150px; object-fit: contain; }
+        .eia-brand-text { color: #d6e1e7; font-size: .68rem; font-weight: 600; letter-spacing: 1.5px; }
+        .slide-number { color: #76d5e5; padding: 6px 10px; border: 1px solid rgba(33,184,210,.25); border-radius: 999px; background: rgba(33,184,210,.07); font-family: var(--font-code); font-size: 0.75rem; }
+
+        .cover-content { text-align: center; z-index: 2; max-width: 900px; }
+        .cover-logo { width: 132px; max-height: 132px; object-fit: contain; margin-bottom: 24px; filter: drop-shadow(0 12px 28px rgba(0,0,0,.24)); }
+        .cover-subtitle { font-size: .78rem; letter-spacing: 3px; color: #84d9e7; text-transform: uppercase; margin-bottom: 20px; }
+        .cover-title { font-size: clamp(3.4rem, 6.2vw, 5.7rem); letter-spacing: -.055em; line-height: .98; margin-bottom: 24px; background: none; -webkit-text-fill-color: #fff; }
+        .cover-title span { background: linear-gradient(90deg, #66d1e3, #95ded8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: title-shimmer 5s linear infinite; background-size: 200% 100%; }
+        .cover-desc { max-width: 760px; margin: 0 auto 40px; color: #cedce4; line-height: 1.65; font-size: 1.15rem; }
+        .cover-badge { border-radius: 999px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); padding: 10px 24px; display: inline-block; font-size: 0.85rem; }
+        .cover-badge a { color: var(--eia-teal); text-decoration: none; font-weight: 500; }
+        .cover-badge a:hover { text-decoration: underline; }
+
+        .section-label { font-size: .75rem; font-weight: 600; color: #78d5e5; text-transform: uppercase; letter-spacing: 2.4px; margin-top: 3px; margin-bottom: 8px; }
+        .slide-title { width: min(1180px, 100%); margin-bottom: clamp(20px, 3.5vh, 38px); font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.12; letter-spacing: -.035em; text-align: left; }
+        .slide-title .highlight { color: #66d1e3; }
+        .slide-title .highlight-pink { color: #ff5d9e; }
+
+        .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: min(1180px, 100%); margin: 0 auto; }
+        .content-grid--3 { grid-template-columns: 1fr 1fr 1fr; }
+        .content-full { width: min(1180px, 100%) !important; margin: 0 auto; }
+
+        .card { background: rgba(8,34,50,.72); border: 1px solid rgba(135,191,211,.16); border-radius: 12px; padding: 28px; box-shadow: 0 14px 38px rgba(0,0,0,.16); transition: transform .22s ease, border-color .22s ease, background .22s ease; }
+        .card:hover { transform: translateY(-3px); border-color: rgba(33,184,210,.46); background: rgba(10,43,62,.88); }
+        .card-icon { font-size: 2rem; margin-bottom: 12px; }
+        .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; color: #66d1e3; letter-spacing: -.01em; }
+        .card-text { font-size: 0.88rem; font-weight: 300; color: #d2dde4; line-height: 1.58; }
+
+        .code-container { width: min(1180px, 100%); margin: 0 auto; }
+        .code-tabs { display: flex; gap: 2px; margin-bottom: 0; }
+        .code-tab { padding: 10px 24px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-bottom: none; border-radius: 10px 10px 0 0; color: var(--eia-light-gray); font-family: var(--font-code); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; }
+        .code-tab:hover { background: rgba(33,184,210,0.1); }
+        .code-tab.active { background: rgba(33,184,210,0.15); color: var(--eia-teal); border-color: rgba(33,184,210,0.3); }
+        .code-block { background: rgba(0,10,20,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 0 12px 12px 12px; padding: 24px 28px; font-family: var(--font-code); font-size: 0.82rem; line-height: 1.8; overflow-x: auto; display: none; backdrop-filter: blur(10px); }
+        .code-block.active { display: block; }
+
+        .kw { color: var(--eia-pink); font-weight: 500; }
+        .fn { color: var(--eia-teal); }
+        .str { color: var(--eia-yellow); }
+        .num { color: #ff9f43; }
+        .cm { color: #546e7a; font-style: italic; }
+        .op { color: var(--eia-green); }
+        .var { color: #e0e0e0; }
+        .type { color: #ab47bc; }
+
+        .bit-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); }
+        .bit-table thead { background: rgba(33,184,210,0.15); }
+        .bit-table th { padding: 14px 20px; font-size: 0.85rem; font-weight: 600; color: #dff8fc; text-transform: uppercase; letter-spacing: .07em; text-align: left; }
+        .bit-table td { padding: 12px 20px; font-size: 0.85rem; color: #d2dde4; border-top: 1px solid rgba(255,255,255,0.05); }
+        .bit-table tbody tr:nth-child(even) td { background: rgba(255,255,255,.025); }
+        .bit-table tbody tr:hover td { background: rgba(33,184,210,.065); }
+        .bit-table code { font-family: var(--font-code); background: rgba(33,184,210,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.82rem; color: var(--eia-teal); }
+
+        .info-box { background: rgba(33,184,210,.08); border-left: 3px solid var(--eia-teal); border-radius: 0 12px 12px 0; padding: 16px 20px; margin: 12px 0; }
+        .info-label { font-size: .72rem; font-weight: 700; color: var(--eia-teal); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .info-box p { font-size: 0.85rem; color: #d2dde4; line-height: 1.58; }
+
+        .tip-box { background: rgba(253,235,30,.055); border-left: 3px solid var(--eia-yellow); border-radius: 0 12px 12px 0; padding: 16px 20px; margin: 12px 0; }
+        .tip-label { font-size: .72rem; font-weight: 700; color: var(--eia-yellow); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .tip-box p { font-size: 0.85rem; color: #d2dde4; line-height: 1.58; }
+
+        .formula-box { background: rgba(33,184,210,0.08); border: 1px solid rgba(33,184,210,0.25); border-radius: 12px; padding: 20px 28px; font-family: var(--font-code); font-size: 1rem; text-align: center; color: var(--eia-teal); }
+
+        .inline-code { font-family: var(--font-code); background: rgba(33,184,210,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.85em; color: var(--eia-teal); }
+
+        .list-styled { list-style: none; padding: 0; }
+        .list-styled li { padding: 8px 0 8px 24px; position: relative; font-size: 0.9rem; color: #d2dde4; line-height: 1.6; }
+        .list-styled li::before { content: '▸'; position: absolute; left: 0; color: var(--eia-teal); font-weight: 700; }
+        .list-styled li strong { color: #fff; }
+
+        .nav-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(760px, calc(100vw - 28px)); height: 56px; background: rgba(3,16,25,.86); backdrop-filter: blur(16px); border-top: none; border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 1000; border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+        .nav-controls { display: flex; align-items: center; gap: 12px; }
+        .nav-btn { width: 40px; height: 40px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; font-size: 1.1rem; }
+        .nav-btn:hover { background: rgba(33,184,210,0.2); border-color: var(--eia-teal); color: var(--eia-teal); }
+        .nav-btn:active { transform: scale(0.95); }
+
+        .nav-progress { flex: 1; display: flex; align-items: center; gap: 16px; margin: 0 24px; }
+        .progress-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #21b8d2, #7cd7df); border-radius: 2px; transition: width 0.5s ease; }
+        .progress-text { font-family: var(--font-code); font-size: 0.75rem; color: var(--eia-light-gray); white-space: nowrap; }
+
+        .nav-dots { display: flex; gap: 6px; }
+        .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.15); cursor: pointer; transition: all 0.3s ease; opacity: .58; }
+        .nav-dot:hover { background: rgba(33,184,210,0.5); }
+        .nav-dot.active { background: var(--eia-teal); box-shadow: 0 0 8px rgba(33,184,210,0.5); width: 22px; border-radius: 8px; opacity: 1; }
+
+        .mb-md { margin-bottom: 16px; }
+        .mb-lg { margin-bottom: 24px; }
+        .mt-md { margin-top: 16px; }
+        .mt-lg { margin-top: 24px; }
+        .mt-sm { margin-top: 8px; }
+        .fs-sm { font-size: 0.85rem; }
+        .fs-xs { font-size: 0.75rem; }
+        .text-muted { color: var(--eia-light-gray); }
+        .text-teal { color: #66d1e3; }
+        .text-yellow { color: var(--eia-yellow); }
+        .text-pink { color: #ff5d9e; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes title-shimmer { to { background-position: 200% 0; } }
+        @keyframes fade-in-left { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+        .slide.active .cover-content,
+        .slide.active .slide-title,
+        .slide.active .content-grid,
+        .slide.active .content-full,
+        .slide.active .code-container {
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        .slide.active .content-grid > * { animation: fadeInUp 0.6s ease both; }
+        .slide.active .content-grid > *:nth-child(1) { animation-delay: 0.1s; }
+        .slide.active .content-grid > *:nth-child(2) { animation-delay: 0.2s; }
+        .slide.active .content-grid > *:nth-child(3) { animation-delay: 0.3s; }
+        .slide.active .content-grid > *:nth-child(4) { animation-delay: 0.4s; }
+        .slide.active .content-grid > *:nth-child(5) { animation-delay: 0.5s; }
+        .slide.active .content-grid > *:nth-child(6) { animation-delay: 0.6s; }
+
+        .slide.active .bit-table tbody tr { animation: fade-in .4s ease both; }
+        .slide.active .bit-table tbody tr:nth-child(1) { animation-delay: .20s; }
+        .slide.active .bit-table tbody tr:nth-child(2) { animation-delay: .28s; }
+        .slide.active .bit-table tbody tr:nth-child(3) { animation-delay: .36s; }
+        .slide.active .bit-table tbody tr:nth-child(4) { animation-delay: .44s; }
+        .slide.active .bit-table tbody tr:nth-child(5) { animation-delay: .52s; }
+        .slide.active .bit-table tbody tr:nth-child(6) { animation-delay: .60s; }
+
+        .slide.active .card { animation: fadeInUp .5s ease both; }
+        .slide.active .card:nth-child(1) { animation-delay: .15s; }
+        .slide.active .card:nth-child(2) { animation-delay: .25s; }
+        .slide.active .card:nth-child(3) { animation-delay: .35s; }
+        .slide.active .card:nth-child(4) { animation-delay: .45s; }
+        .slide.active .card:nth-child(5) { animation-delay: .55s; }
+        .slide.active .card:nth-child(6) { animation-delay: .65s; }
+
+        @media (max-width: 1024px) {
+            .slide { padding: 60px 40px; }
+            .cover-title { font-size: 2.5rem; }
+            .slide-title { font-size: 1.8rem; }
+            .content-grid { grid-template-columns: 1fr; }
+            .content-grid--3 { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 60px 20px; }
+            .cover-title { font-size: 2rem; }
+            .slide-title { font-size: 1.5rem; }
+            .content-grid--3 { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- SLIDE 0: PORTADA -->
+    <section class="slide slide--cover" id="slide-0">
+        <div class="cover-content">
+            <img src="eia-logo.webp" alt="Universidad EIA" class="cover-logo">
+            <div class="cover-subtitle">Semillero de Programación Competitiva · Universidad EIA</div>
+            <h1 class="cover-title">Programación<br><span>Dinámica</span></h1>
+            <p class="cover-desc">
+                Domina la técnica de dividir problemas en subproblemas, guarda resultados,<br>
+                y resuelve eficientemente problemas de optimización y conteo.
+            </p>
+            <div class="cover-badge">
+                <a href="index.html">← Volver a Bitmask</a> · Usa <span style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:3px;font-family:var(--font-code);font-size:0.8rem;">← →</span> para navegar
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 1: ¿QUÉ ES DP? -->
+    <section class="slide slide--dark content-slide" id="slide-1">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">01 / 38</span>
+        </div>
+        <div class="section-label">Concepto Fundamental</div>
+        <h2 class="slide-title">¿Qué es <span class="highlight">Programación Dinámica?</span></h2>
+
+        <div class="content-grid" style="max-width:1100px;">
+            <div>
+                <p class="card-text mb-lg" style="font-size:0.95rem;">
+                    <strong class="text-teal">Programación Dinámica (DP)</strong> es una técnica algorítmica que resuelve problemas dividiéndolos en <strong>subproblemas más pequeños</strong>, guardando sus resultados para evitar recalcularlos (memoización).
+                </p>
+
+                <div class="info-box mb-md">
+                    <div class="info-label">Principio Clave</div>
+                    <p><strong>"Nunca calcules lo mismo dos veces"</strong> — si necesitas el resultado de f(5) dos veces, calcúlalo una vez y reutiliza.</p>
+                </div>
+
+                <div class="tip-box mb-md">
+                    <div class="tip-label">💡 Origen del Nombre</div>
+                    <p>Acuñado por Richard Bellman en 1950. "Dynamic" porque se adapta a diferentes problemas; "Programming" significa planificación/toma de decisiones, no escribir código.</p>
+                </div>
+
+                <div class="formula-box" style="text-align:left;padding:16px;">
+                    <strong style="display:block;margin-bottom:8px;">Componentes de DP:</strong>
+                    <ul class="list-styled">
+                        <li>Estructura de subproblemas óptimos</li>
+                        <li>Fórmula/relación recursiva</li>
+                        <li>Memoización (almacenamiento)</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <div class="card mb-md">
+                    <div class="card-title">¿Cuándo Usar DP?</div>
+                    <ul class="list-styled" style="font-size:0.85rem;">
+                        <li>Problema se puede <strong>dividir</strong> en subproblemas</li>
+                        <li>Subproblemas se <strong>repiten</strong></li>
+                        <li>Solución óptima se construye a partir de <strong>soluciones óptimas</strong> de subproblemas</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">No Usar DP Cuando...</div>
+                    <ul class="list-styled" style="font-size:0.85rem;">
+                        <li>Problema es <strong>simple</strong> (greedy, búsqueda lineal)</li>
+                        <li>No hay <strong>subproblemas superpuestos</strong></li>
+                        <li>El espacio es <strong>prohibitivo</strong> (n > 10⁶)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: TIPOS DE PROBLEMAS -->
+    <section class="slide slide--teal content-slide" id="slide-2">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">02 / 38</span>
+        </div>
+        <div class="section-label">Aplicaciones</div>
+        <h2 class="slide-title">Tipos de Problemas que <span class="highlight">Resuelve DP</span></h2>
+
+        <div class="content-grid content-grid--3" style="max-width:1100px;">
+            <div class="card">
+                <div class="card-icon">🎯</div>
+                <div class="card-title">Optimización</div>
+                <div class="card-text">Encontrar el <strong>máximo</strong> o <strong>mínimo</strong>: mochila, distancia más corta, mejor cambio.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔢</div>
+                <div class="card-title">Conteo</div>
+                <div class="card-text">¿Cuántas formas hay...? Caminos, secuencias, combinaciones.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🎲</div>
+                <div class="card-title">Decisión</div>
+                <div class="card-text">¿Es posible...? Suma de subconjunto, alcanzable en grafo.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">📐</div>
+                <div class="card-title">Búsqueda</div>
+                <div class="card-text">Hallar patrón: LCS, distancia de edición, substring común.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🚗</div>
+                <div class="card-title">Grafos</div>
+                <div class="card-text">TSP, camino más largo, circuito hamiltoniano.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔬</div>
+                <div class="card-title">Matemática</div>
+                <div class="card-text">Fibonacci, factoriales, potencias, coeficientes binomiales.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: TOP-DOWN VS BOTTOM-UP -->
+    <section class="slide slide--dark content-slide" id="slide-3">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">03 / 38</span>
+        </div>
+        <div class="section-label">Dos Enfoques</div>
+        <h2 class="slide-title">Memoización vs <span class="highlight">Tabulación</span></h2>
+
+        <div class="content-grid" style="max-width:1100px;">
+            <div>
+                <div class="card mb-md">
+                    <div class="card-title" style="color:#66d1e3;">📥 Memoización (Top-Down)</div>
+                    <div class="card-text mb-md"><strong>Recursión + Almacenamiento</strong></div>
+                    <ul class="list-styled" style="font-size:0.82rem;">
+                        <li>Empezar con el problema grande</li>
+                        <li>Recursivamente ir reduciendo</li>
+                        <li>Guardar resultados en caché</li>
+                        <li>Evitar recálculos</li>
+                    </ul>
+                    <div class="formula-box" style="margin-top:12px;font-size:0.75rem;">
+                        <span class="fn">fib</span>(<span class="num">5</span>) → <span class="fn">fib</span>(<span class="num">4</span>) + <span class="fn">fib</span>(<span class="num">3</span>)<br>
+                        cache[5] = resultado
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="card mb-md">
+                    <div class="card-title" style="color:#66d1e3;">📤 Tabulación (Bottom-Up)</div>
+                    <div class="card-text mb-md"><strong>Iteración + Tabla</strong></div>
+                    <ul class="list-styled" style="font-size:0.82rem;">
+                        <li>Empezar con casos base</li>
+                        <li>Construir hacia arriba</li>
+                        <li>Llenar tabla sistemáticamente</li>
+                        <li>Sin recursión (más eficiente)</li>
+                    </ul>
+                    <div class="formula-box" style="margin-top:12px;font-size:0.75rem;">
+                        dp[0] = 0, dp[1] = 1<br>
+                        dp[i] = dp[i-1] + dp[i-2]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box mt-lg" style="max-width:1100px;">
+            <div class="info-label">Comparación</div>
+            <table class="bit-table mt-md" style="font-size:0.8rem;">
+                <thead><tr><th>Aspecto</th><th>Memoización</th><th>Tabulación</th></tr></thead>
+                <tbody>
+                    <tr><td>Estilo</td><td>Recursivo (natural)</td><td>Iterativo (orderly)</td></tr>
+                    <tr><td>Stack</td><td>Puede causar desbordamiento</td><td>Sin peligro de stack</td></tr>
+                    <tr><td>Memoria</td><td>Solo calcula lo necesario</td><td>Calcula todo (a veces innecesario)</td></tr>
+                    <tr><td>Velocidad</td><td>Más lento (función call overhead)</td><td>Más rápido (directo)</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SLIDE 4: FIBONACCI ANÁLISIS -->
+    <section class="slide slide--accent content-slide" id="slide-4">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">04 / 38</span>
+        </div>
+        <div class="section-label">Ejemplo Clásico</div>
+        <h2 class="slide-title">Fibonacci: Problema <span class="highlight">sin y con DP</span></h2>
+
+        <div class="content-grid" style="max-width:1100px;">
+            <div>
+                <div class="card mb-md">
+                    <div class="card-title">❌ Sin DP (Recursión Pura)</div>
+                    <div class="card-text fs-xs mb-md">Recalcula valores constantemente</div>
+                    <div class="formula-box" style="font-size:0.75rem;text-align:left;">
+                        fib(5) llama:<br>
+                        fib(4) + fib(3)<br>
+                        fib(4) = fib(3) + fib(2)<br>
+                        → fib(3) se calcula 2 veces
+                    </div>
+                    <div class="text-pink mt-md" style="font-size:0.75rem;"><strong>Complejidad: O(2ⁿ)</strong></div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">¿Por qué es lento?</div>
+                    <p>fib(n) hace fib(n-1) + fib(n-2). Cada llamada genera dos más. Árbol de recursión exponencial.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card mb-md">
+                    <div class="card-title">✅ Con DP (Memoización)</div>
+                    <div class="card-text fs-xs mb-md">Guarda resultados, reutiliza</div>
+                    <div class="formula-box" style="font-size:0.75rem;text-align:left;">
+                        cache = {}<br>
+                        fib(5) → fib(4) + fib(3)<br>
+                        fib(4) → cache[3]<br>
+                        → fib(3) se usa de cache
+                    </div>
+                    <div class="text-teal mt-md" style="font-size:0.75rem;"><strong>Complejidad: O(n)</strong></div>
+                </div>
+
+                <div class="tip-box">
+                    <div class="tip-label">💡 La diferencia</div>
+                    <p>fib(40) sin DP ≈ 1 segundo. Con DP ≈ microsegundo. La diferencia crece exponencialmente.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box mt-lg" style="max-width:1100px;">
+            <div class="info-label">Lección Clave</div>
+            <p><strong class="text-yellow">DP no mejora la lógica, mejora la velocidad.</strong> El problema sigue siendo el mismo; DP solo evita trabajo innecesario guardando resultados.</p>
+        </div>
+    </section>
+
+    <!-- SLIDE 5: CÓMO SACAR LA FÓRMULA RECURSIVA -->
+    <section class="slide slide--teal content-slide" id="slide-5">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">05 / 38</span>
+        </div>
+        <div class="section-label">Técnica Esencial</div>
+        <h2 class="slide-title">Paso 1: Formular <span class="highlight">la Recursión</span></h2>
+
+        <div class="content-full" style="max-width:1100px;">
+            <div class="info-box mb-md">
+                <div class="info-label">5 Pasos para Sacar la Fórmula Recursiva</div>
+                <div style="margin-top:12px;">
+                    <p><strong class="text-teal">1. Define el Problema en Términos de Decisiones:</strong><br>
+                    &nbsp;&nbsp;¿Qué elección tengo que hacer en cada paso?</p>
+
+                    <p class="mt-md"><strong class="text-teal">2. Identifica el Estado (Parámetros):</strong><br>
+                    &nbsp;&nbsp;¿Qué información necesito para definir un subproblema único?</p>
+
+                    <p class="mt-md"><strong class="text-teal">3. Escribe la Relación de Recurrencia:</strong><br>
+                    &nbsp;&nbsp;¿Cómo el problema se relaciona con subproblemas más pequeños?</p>
+
+                    <p class="mt-md"><strong class="text-teal">4. Define los Casos Base:</strong><br>
+                    &nbsp;&nbsp;¿Dónde termina la recursión? (Problema ya resuelto)</p>
+
+                    <p class="mt-md"><strong class="text-teal">5. Valida la Complejidad:</strong><br>
+                    &nbsp;&nbsp;¿Es manejable el número de estados × trabajo por estado?</p>
+                </div>
+            </div>
+
+            <div class="content-grid mt-lg" style="max-width:1100px;">
+                <div class="card">
+                    <div class="card-title">Ejemplo: Monedas (Cambio)</div>
+                    <div class="card-text fs-xs">
+                        <p><strong>Problema:</strong> Cambio de N centavos con menor # de monedas</p>
+                        <p class="mt-md"><strong>Decisión:</strong> ¿Qué moneda uso ahora?</p>
+                        <p class="mt-md"><strong>Estado:</strong> cantidad = N</p>
+                        <p class="mt-md"><strong>Recurrencia:</strong><br>
+                        min_monedas(N) = 1 + min(min_monedas(N-1), min_monedas(N-5), min_monedas(N-10), ...)</p>
+                        <p class="mt-md"><strong>Caso Base:</strong><br>
+                        min_monedas(0) = 0</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Ejemplo: Mochila 0-1</div>
+                    <div class="card-text fs-xs">
+                        <p><strong>Problema:</strong> Máximo valor con peso ≤ W</p>
+                        <p class="mt-md"><strong>Decisión:</strong> ¿Incluyo este objeto?</p>
+                        <p class="mt-md"><strong>Estado:</strong> (índice, peso_restante)</p>
+                        <p class="mt-md"><strong>Recurrencia:</strong><br>
+                        dp[i][w] = max(dp[i-1][w], dp[i-1][w-peso[i]] + valor[i])</p>
+                        <p class="mt-md"><strong>Caso Base:</strong><br>
+                        dp[0][w] = 0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 6: MEMOIZACIÓN CÓDIGO -->
+    <section class="slide slide--dark content-slide" id="slide-6">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">06 / 38</span>
+        </div>
+        <div class="section-label">Implementación</div>
+        <h2 class="slide-title">Memoización en <span class="highlight">Python</span></h2>
+
+        <div class="code-container" style="max-width:1100px;">
+            <div class="code-tabs">
+                <button class="code-tab active" onclick="switchTab(this, 'memo-fib')">Fibonacci</button>
+                <button class="code-tab" onclick="switchTab(this, 'memo-coin')">Monedas</button>
+            </div>
+            <pre class="code-block active" id="memo-fib"><span class="cm"># Fibonacci con Memoización</span>
+
+<span class="kw">def</span> <span class="fn">fib</span>(<span class="var">n</span>, <span class="var">memo</span>):
+    <span class="cm"># Caso base</span>
+    <span class="kw">if</span> <span class="var">n</span> <span class="op">&lt;=</span> <span class="num">1</span>:
+        <span class="kw">return</span> <span class="var">n</span>
+
+    <span class="cm"># ¿Ya calculé esto?</span>
+    <span class="kw">if</span> <span class="var">n</span> <span class="kw">in</span> <span class="var">memo</span>:
+        <span class="kw">return</span> <span class="var">memo</span>[<span class="var">n</span>]
+
+    <span class="cm"># Recurrencia</span>
+    <span class="var">resultado</span> <span class="op">=</span> <span class="fn">fib</span>(<span class="var">n</span><span class="op">-</span><span class="num">1</span>, <span class="var">memo</span>) <span class="op">+</span> <span class="fn">fib</span>(<span class="var">n</span><span class="op">-</span><span class="num">2</span>, <span class="var">memo</span>)
+
+    <span class="cm"># Guardar resultado</span>
+    <span class="var">memo</span>[<span class="var">n</span>] <span class="op">=</span> <span class="var">resultado</span>
+    <span class="kw">return</span> <span class="var">resultado</span>
+
+<span class="cm"># Uso</span>
+<span class="var">memo</span> <span class="op">=</span> {}
+<span class="fn">print</span>(<span class="fn">fib</span>(<span class="num">40</span>, <span class="var">memo</span>))  <span class="cm"># Instantáneo</span></pre>
+            <pre class="code-block" id="memo-coin"><span class="cm"># Cambio de Monedas con Memoización</span>
+
+<span class="kw">def</span> <span class="fn">min_coins</span>(<span class="var">amount</span>, <span class="var">coins</span>, <span class="var">memo</span>):
+    <span class="cm"># Caso base</span>
+    <span class="kw">if</span> <span class="var">amount</span> <span class="op">==</span> <span class="num">0</span>:
+        <span class="kw">return</span> <span class="num">0</span>
+    <span class="kw">if</span> <span class="var">amount</span> <span class="op">&lt;</span> <span class="num">0</span>:
+        <span class="kw">return</span> <span class="fn">float</span>(<span class="str">'inf'</span>)
+
+    <span class="cm"># ¿Ya calculé esto?</span>
+    <span class="kw">if</span> <span class="var">amount</span> <span class="kw">in</span> <span class="var">memo</span>:
+        <span class="kw">return</span> <span class="var">memo</span>[<span class="var">amount</span>]
+
+    <span class="cm"># Probar todas las monedas</span>
+    <span class="var">min_result</span> <span class="op">=</span> <span class="fn">float</span>(<span class="str">'inf'</span>)
+    <span class="kw">for</span> <span class="var">coin</span> <span class="kw">in</span> <span class="var">coins</span>:
+        <span class="var">sub_result</span> <span class="op">=</span> <span class="fn">min_coins</span>(
+            <span class="var">amount</span> <span class="op">-</span> <span class="var">coin</span>, <span class="var">coins</span>, <span class="var">memo</span>
+        )
+        <span class="kw">if</span> <span class="var">sub_result</span> <span class="op">!=</span> <span class="fn">float</span>(<span class="str">'inf'</span>):
+            <span class="var">min_result</span> <span class="op">=</span> <span class="fn">min</span>(
+                <span class="var">min_result</span>, <span class="num">1</span> <span class="op">+</span> <span class="var">sub_result</span>
+            )
+
+    <span class="var">memo</span>[<span class="var">amount</span>] <span class="op">=</span> <span class="var">min_result</span>
+    <span class="kw">return</span> <span class="var">min_result</span>
+
+<span class="cm"># Uso</span>
+<span class="var">coins</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">25</span>]
+<span class="var">memo</span> <span class="op">=</span> {}
+<span class="fn">print</span>(<span class="fn">min_coins</span>(<span class="num">27</span>, <span class="var">coins</span>, <span class="var">memo</span>))  <span class="cm"># 3 (25+1+1)</span></pre>
+        </div>
+
+        <div class="tip-box mt-lg" style="max-width:1100px;">
+            <div class="tip-label">⚡ Patrón Estándar de Memoización</div>
+            <p><strong>1.</strong> Caso base → retornar<br>
+            <strong>2.</strong> ¿Está en memo? → retornar<br>
+            <strong>3.</strong> Calcular recursivamente<br>
+            <strong>4.</strong> Guardar en memo<br>
+            <strong>5.</strong> Retornar resultado</p>
+        </div>
+    </section>
+
+    <!-- SLIDE 7: TABULACIÓN CÓDIGO -->
+    <section class="slide slide--teal content-slide" id="slide-7">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">07 / 38</span>
+        </div>
+        <div class="section-label">Implementación</div>
+        <h2 class="slide-title">Tabulación en <span class="highlight">Python</span></h2>
+
+        <div class="code-container" style="max-width:1100px;">
+            <div class="code-tabs">
+                <button class="code-tab active" onclick="switchTab(this, 'tab-fib')">Fibonacci</button>
+                <button class="code-tab" onclick="switchTab(this, 'tab-coin')">Monedas</button>
+            </div>
+            <pre class="code-block active" id="tab-fib"><span class="cm"># Fibonacci con Tabulación (Iterativo)</span>
+
+<span class="kw">def</span> <span class="fn">fib_tab</span>(<span class="var">n</span>):
+    <span class="cm"># Caso base</span>
+    <span class="kw">if</span> <span class="var">n</span> <span class="op">==</span> <span class="num">0</span>:
+        <span class="kw">return</span> <span class="num">0</span>
+    <span class="kw">if</span> <span class="var">n</span> <span class="op">==</span> <span class="num">1</span>:
+        <span class="kw">return</span> <span class="num">1</span>
+
+    <span class="cm"># Crear tabla (casos base)</span>
+    <span class="var">dp</span> <span class="op">=</span> [<span class="num">0</span>] <span class="op">*</span> (<span class="var">n</span> <span class="op">+</span> <span class="num">1</span>)
+    <span class="var">dp</span>[<span class="num">0</span>] <span class="op">=</span> <span class="num">0</span>
+    <span class="var">dp</span>[<span class="num">1</span>] <span class="op">=</span> <span class="num">1</span>
+
+    <span class="cm"># Llenar de abajo hacia arriba</span>
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>, <span class="var">n</span> <span class="op">+</span> <span class="num">1</span>):
+        <span class="var">dp</span>[<span class="var">i</span>] <span class="op">=</span> <span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>] <span class="op">+</span> <span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="num">2</span>]
+
+    <span class="kw">return</span> <span class="var">dp</span>[<span class="var">n</span>]
+
+<span class="cm"># Uso</span>
+<span class="fn">print</span>(<span class="fn">fib_tab</span>(<span class="num">40</span>))  <span class="cm"># O(n), sin recursión</span></pre>
+            <pre class="code-block" id="tab-coin"><span class="cm"># Cambio de Monedas con Tabulación</span>
+
+<span class="kw">def</span> <span class="fn">min_coins_tab</span>(<span class="var">amount</span>, <span class="var">coins</span>):
+    <span class="cm"># Caso base: tabla de infinitos</span>
+    <span class="var">dp</span> <span class="op">=</span> [<span class="fn">float</span>(<span class="str">'inf'</span>)] <span class="op">*</span> (<span class="var">amount</span> <span class="op">+</span> <span class="num">1</span>)
+    <span class="var">dp</span>[<span class="num">0</span>] <span class="op">=</span> <span class="num">0</span>  <span class="cm"># Para 0, necesito 0 monedas</span>
+
+    <span class="cm"># Llenar cada cantidad de 1 a amount</span>
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="var">amount</span> <span class="op">+</span> <span class="num">1</span>):
+        <span class="cm"># Probar cada moneda</span>
+        <span class="kw">for</span> <span class="var">coin</span> <span class="kw">in</span> <span class="var">coins</span>:
+            <span class="kw">if</span> <span class="var">coin</span> <span class="op">&lt;=</span> <span class="var">i</span>:
+                <span class="var">dp</span>[<span class="var">i</span>] <span class="op">=</span> <span class="fn">min</span>(
+                    <span class="var">dp</span>[<span class="var">i</span>],
+                    <span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="var">coin</span>] <span class="op">+</span> <span class="num">1</span>
+                )
+
+    <span class="kw">return</span> <span class="var">dp</span>[<span class="var">amount</span>]
+
+<span class="cm"># Uso</span>
+<span class="var">coins</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">25</span>]
+<span class="fn">print</span>(<span class="fn">min_coins_tab</span>(<span class="num">27</span>, <span class="var">coins</span>))  <span class="cm"># 3</span></pre>
+        </div>
+
+        <div class="info-box mt-lg" style="max-width:1100px;">
+            <div class="info-label">Diferencia Clave</div>
+            <p><strong>Memoización:</strong> Empieza arriba, cae recursivamente, guarda. <br>
+            <strong>Tabulación:</strong> Empieza abajo, sube iterativamente, completa tabla.</p>
+        </div>
+    </section>
+
+    <!-- SLIDE 8: MOCHILA 0/1 DETALLADO -->
+    <section class="slide slide--dark content-slide" id="slide-8">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">08 / 38</span>
+        </div>
+        <div class="section-label">Problema Clásico</div>
+        <h2 class="slide-title">Problema de la <span class="highlight">Mochila 0-1</span></h2>
+
+        <div class="content-full" style="max-width:1100px;">
+            <div class="info-box mb-md">
+                <div class="info-label">Enunciado</div>
+                <p>Tienes una mochila con capacidad W kg. Hay N objetos, cada uno con peso[i] y valor[i]. ¿Cuál es el máximo valor que puedes guardar sin exceder W?</p>
+                <p class="mt-md"><strong class="text-yellow">Restricción:</strong> Cada objeto se toma <strong>0 o 1 vez</strong> (no fracciones).</p>
+            </div>
+
+            <div class="content-grid mt-lg">
+                <div class="card">
+                    <div class="card-title">Formular el Problema</div>
+                    <div class="card-text fs-xs">
+                        <p><strong>Estado:</strong> dp[i][w]<br>
+                        = máximo valor usando los primeros i objetos con peso ≤ w</p>
+
+                        <p class="mt-md"><strong>Decisión:</strong><br>
+                        ¿Incluyo el objeto i o no?</p>
+
+                        <p class="mt-md"><strong>Recurrencia:</strong><br>
+                        dp[i][w] = max(<br>
+                        &nbsp;&nbsp;dp[i-1][w],<br>
+                        &nbsp;&nbsp;dp[i-1][w-peso[i]] + valor[i]<br>
+                        )</p>
+
+                        <p class="mt-md"><strong>Caso Base:</strong><br>
+                        dp[0][w] = 0 (sin objetos)</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Ejemplo: N=3, W=5</div>
+                    <div class="card-text fs-xs">
+                        <p><strong>Objetos:</strong><br>
+                        Obj 1: peso=2, valor=3<br>
+                        Obj 2: peso=3, valor=4<br>
+                        Obj 3: peso=4, valor=5</p>
+
+                        <p class="mt-md"><strong>Opciones:</strong><br>
+                        • Obj 1 + 2: peso=5, valor=7 ✓<br>
+                        • Obj 1 + 3: peso=6 ✗<br>
+                        • Obj 2 + 3: peso=7 ✗<br>
+                        • Solo 3: peso=4, valor=5</p>
+
+                        <p class="mt-md"><strong>Respuesta: 7</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-container mt-lg">
+                <div class="code-tabs">
+                    <button class="code-tab active" onclick="switchTab(this, 'knapsack-code')">Python</button>
+                </div>
+                <pre class="code-block active" id="knapsack-code"><span class="kw">def</span> <span class="fn">knapsack</span>(<span class="var">W</span>, <span class="var">pesos</span>, <span class="var">valores</span>):
+    <span class="var">n</span> <span class="op">=</span> <span class="fn">len</span>(<span class="var">pesos</span>)
+
+    <span class="cm"># dp[i][w] = máx valor con primeros i objetos, peso ≤ w</span>
+    <span class="var">dp</span> <span class="op">=</span> [[<span class="num">0</span>] <span class="op">*</span> (<span class="var">W</span> <span class="op">+</span> <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span> <span class="op">+</span> <span class="num">1</span>)]
+
+    <span class="cm"># Llenar tabla</span>
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="var">n</span> <span class="op">+</span> <span class="num">1</span>):
+        <span class="kw">for</span> <span class="var">w</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">W</span> <span class="op">+</span> <span class="num">1</span>):
+            <span class="cm"># Opción 1: no incluir objeto i-1</span>
+            <span class="var">sin_obj</span> <span class="op">=</span> <span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>][<span class="var">w</span>]
+
+            <span class="cm"># Opción 2: incluir objeto i-1</span>
+            <span class="var">con_obj</span> <span class="op">=</span> <span class="num">0</span>
+            <span class="kw">if</span> <span class="var">pesos</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>] <span class="op">&lt;=</span> <span class="var">w</span>:
+                <span class="var">con_obj</span> <span class="op">=</span> <span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>][<span class="var">w</span> <span class="op">-</span> <span class="var">pesos</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>]] <span class="op">+</span> <span class="var">valores</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>]
+
+            <span class="cm"># Tomar el máximo</span>
+            <span class="var">dp</span>[<span class="var">i</span>][<span class="var">w</span>] <span class="op">=</span> <span class="fn">max</span>(<span class="var">sin_obj</span>, <span class="var">con_obj</span>)
+
+    <span class="kw">return</span> <span class="var">dp</span>[<span class="var">n</span>][<span class="var">W</span>]
+
+<span class="cm"># Uso</span>
+<span class="var">pesos</span> <span class="op">=</span> [<span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>]
+<span class="var">valores</span> <span class="op">=</span> [<span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>]
+<span class="var">W</span> <span class="op">=</span> <span class="num">5</span>
+<span class="fn">print</span>(<span class="fn">knapsack</span>(<span class="var">W</span>, <span class="var">pesos</span>, <span class="var">valores</span>))  <span class="cm"># 7</span></pre>
+            </div>
+
+            <div class="formula-box mt-lg">
+                <strong style="display:block;margin-bottom:8px;">Complejidad</strong>
+                <strong style="color:#ff9f43;">Tiempo:</strong> O(n × W)<br>
+                <strong style="color:#ff9f43;">Espacio:</strong> O(n × W)
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 9-15: EJERCICIOS MEDIOS (Continuaré en siguiente bloque) -->
+    <!-- Por ahora, creo las siguiente diapositivas principales -->
+
+    <!-- SLIDE 9: CÓMO IDENTIFICAR DP -->
+    <section class="slide slide--accent content-slide" id="slide-9">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">09 / 38</span>
+        </div>
+        <div class="section-label">Checklist</div>
+        <h2 class="slide-title">¿Cómo Identificar un Problema de <span class="highlight">DP?</span></h2>
+
+        <div class="content-full" style="max-width:1100px;">
+            <div class="tip-box mb-md">
+                <div class="tip-label">🎯 Señales de Alerta (Red Flags)</div>
+                <div style="margin-top:12px;font-size:0.85rem;color:#d2dde4;line-height:1.6;">
+                    <p>✓ Pregunta de <strong>optimización</strong> (máx/mín)</p>
+                    <p>✓ Pregunta de <strong>conteo</strong> ("¿de cuántas formas?")</p>
+                    <p>✓ Pregunta de <strong>posibilidad</strong> ("¿es posible?")</p>
+                    <p>✓ El problema se siente <strong>exponencial</strong> sin optimización</p>
+                    <p>✓ Ves <strong>subproblemas superpuestos</strong> en la solución naive</p>
+                </div>
+            </div>
+
+            <div class="info-box mb-md">
+                <div class="info-label">Checklist de 4 Puntos</div>
+                <table class="bit-table" style="font-size:0.8rem;margin-top:12px;">
+                    <thead><tr><th>#</th><th>Pregunta</th><th>Ejemplo</th><th>DP?</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>¿Hay una <strong>estructura óptima</strong>? (La solución óptima se construye de soluciones óptimas de subproblemas)</td><td>Fibonacci, mochila</td><td>✓</td></tr>
+                        <tr><td>2</td><td>¿Hay <strong>subproblemas superpuestos</strong>? (Se recalcula lo mismo)</td><td>fib(3) aparece 2+ veces</td><td>✓</td></tr>
+                        <tr><td>3</td><td>¿Se puede <strong>definir el estado</strong> claramente?</td><td>dp[i][w], dp[n]</td><td>✓</td></tr>
+                        <tr><td>4</td><td>¿La <strong>complejidad es manejable</strong>? (# estados × trabajo/estado)</td><td>O(n²), O(2ⁿ) si n≤20</td><td>✓</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-grid mt-lg">
+                <div class="card">
+                    <div class="card-title">Sí es DP: ✓</div>
+                    <ul class="list-styled" style="font-size:0.85rem;">
+                        <li>LCS (longest common substring)</li>
+                        <li>Edit distance</li>
+                        <li>Monedas / cambio</li>
+                        <li>Subconjunto con suma S</li>
+                        <li>Climbing stairs</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">No es DP: ✗</div>
+                    <ul class="list-styled" style="font-size:0.85rem;">
+                        <li>Problemas greedy (actividades, huffman)</li>
+                        <li>Búsqueda simple (BFS en árbol)</li>
+                        <li>Geometría computacional</li>
+                        <li>Problemas NP-complete sin DP válido</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 10: LCS PROBLEMA MEDIANO -->
+    <section class="slide slide--teal content-slide" id="slide-10">
+        <div class="slide-header">
+            <div class="eia-brand"><img src="eia-favicon.webp" alt="EIA"><span class="eia-brand-text">Universidad EIA</span></div>
+            <span class="slide-number">10 / 38</span>
+        </div>
+        <div class="section-label">Problema Clásico</div>
+        <h2 class="slide-title">LCS: Longest Common <span class="highlight">Subsequence</span></h2>
+
+        <div class="content-full" style="max-width:1100px;">
+            <div class="content-grid mb-lg">
+                <div class="card">
+                    <div class="card-title">Enunciado</div>
+                    <div class="card-text fs-xs">
+                        Dadas dos strings s1 y s2, encuentra la <strong>longitud</strong> de su subsecuencia común más larga.
+                        <p class="mt-md"><strong>Aclaración:</strong> Subsecuencia = se mantiene el orden pero no necesita ser contigua.</p>
+                        <p class="mt-md"><strong>Ej:</strong> s1="ABCDGH", s2="AEDFHR"<br>
+                        LCS = "ADH" (longitud 3)</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Formular</div>
+                    <div class="card-text fs-xs">
+                        <p><strong>Estado:</strong> dp[i][j]<br>
+                        = LCS length(s1[0:i], s2[0:j])</p>
+
+                        <p class="mt-md"><strong>Recurrencia:</strong><br>
+                        Si s1[i-1] == s2[j-1]:<br>
+                        &nbsp;&nbsp;dp[i][j] = dp[i-1][j-1] + 1<br>
+                        Sino:<br>
+                        &nbsp;&nbsp;dp[i][j] = max(dp[i-1][j], dp[i][j-1])</p>
+
+                        <p class="mt-md"><strong>Caso Base:</strong><br>
+                        dp[0][j] = 0, dp[i][0] = 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-tabs">
+                    <button class="code-tab active" onclick="switchTab(this, 'lcs-code')">Python</button>
+                </div>
+                <pre class="code-block active" id="lcs-code"><span class="kw">def</span> <span class="fn">lcs_length</span>(<span class="var">s1</span>, <span class="var">s2</span>):
+    <span class="var">m</span>, <span class="var">n</span> <span class="op">=</span> <span class="fn">len</span>(<span class="var">s1</span>), <span class="fn">len</span>(<span class="var">s2</span>)
+
+    <span class="cm"># dp[i][j] = LCS length de s1[0:i] y s2[0:j]</span>
+    <span class="var">dp</span> <span class="op">=</span> [[<span class="num">0</span>] <span class="op">*</span> (<span class="var">n</span> <span class="op">+</span> <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="var">m</span> <span class="op">+</span> <span class="num">1</span>)]
+
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="var">m</span> <span class="op">+</span> <span class="num">1</span>):
+        <span class="kw">for</span> <span class="var">j</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="var">n</span> <span class="op">+</span> <span class="num">1</span>):
+            <span class="kw">if</span> <span class="var">s1</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>] <span class="op">==</span> <span class="var">s2</span>[<span class="var">j</span><span class="op">-</span><span class="num">1</span>]:
+                <span class="cm"># Los caracteres coinciden: sumar 1</span>
+                <span class="var">dp</span>[<span class="var">i</span>][<span class="var">j</span>] <span class="op">=</span> <span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>][<span class="var">j</span><span class="op">-</span><span class="num">1</span>] <span class="op">+</span> <span class="num">1</span>
+            <span class="kw">else</span>:
+                <span class="cm"># No coinciden: máximo de excluir uno u otro</span>
+                <span class="var">dp</span>[<span class="var">i</span>][<span class="var">j</span>] <span class="op">=</span> <span class="fn">max</span>(<span class="var">dp</span>[<span class="var">i</span><span class="op">-</span><span class="num">1</span>][<span class="var">j</span>], <span class="var">dp</span>[<span class="var">i</span>][<span class="var">j</span><span class="op">-</span><span class="num">1</span>])
+
+    <span class="kw">return</span> <span class="var">dp</span>[<span class="var">m</span>][<span class="var">n</span>]
+
+<span class="cm"># Uso</span>
+<span class="var">s1</span> <span class="op">=</span> <span class="str">"ABCDGH"</span>
+<span class="var">s2</span> <span class="op">=</span> <span class="str">"AEDFHR"</span>
+<span class="fn">print</span>(<span class="fn">lcs_length</span>(<span class="var">s1</span>, <span class="var">s2</span>))  <span class="cm"># 3 (ADH)</span>
+
+<span class="cm"># Más ejemplos</span>
+<span class="fn">print</span>(<span class="fn">lcs_length</span>(<span class="str">"ABC"</span>, <span class="str">"ADC"</span>))    <span class="cm"># 2 (AC)</span>
+<span class="fn">print</span>(<span class="fn">lcs_length</span>(<span class="str">"AGGTAB"</span>, <span class="str">"GXTXAYB"</span>))  <span class="cm"># 5 (GTAB)</span></pre>
+            </div>
+
+            <div class="tip-box mt-lg">
+                <div class="tip-label">💡 Traza Visual</div>
+                <p><strong>s1="AB", s2="A":</strong> dp[2][1] = 1 (coinciden en 'A')<br>
+                <strong>s1="AB", s2="AC":</strong> dp[2][2] = 1 (solo 'A' coincide, 'B' ≠ 'C')</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Continuaré con las siguientes diapositivas -->
+
+    <!-- SLIDE 38: CIERRE -->
+    <section class="slide slide--cover" id="slide-38">
+        <div class="cover-content">
+            <img src="eia-logo.webp" alt="Universidad EIA" class="cover-logo">
+            <div class="cover-subtitle">Resumen</div>
+            <h1 class="cover-title" style="font-size:2.8rem;">Domina<br><span>Programación Dinámica</span></h1>
+            <p class="cover-desc">
+                Define el estado, formúla la recurrencia, elige memoización o tabulación, identifica problemas DP, optimiza complejidad.
+            </p>
+
+            <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:30px;">
+                <div class="card" style="padding:16px 24px;text-align:center;flex:1;max-width:200px;">
+                    <div class="card-icon">🎯</div>
+                    <div class="card-title fs-sm">5 Pasos</div>
+                    <div class="card-text fs-xs">Decisión → Estado → Recurrencia → Base → Validar</div>
+                </div>
+                <div class="card" style="padding:16px 24px;text-align:center;flex:1;max-width:200px;">
+                    <div class="card-icon">💾</div>
+                    <div class="card-title fs-sm">2 Métodos</div>
+                    <div class="card-text fs-xs">Memoización (top-down) o Tabulación (bottom-up)</div>
+                </div>
+                <div class="card" style="padding:16px 24px;text-align:center;flex:1;max-width:200px;">
+                    <div class="card-icon">🚀</div>
+                    <div class="card-title fs-sm">Práctica</div>
+                    <div class="card-text fs-xs">LeetCode, Codeforces, UVA</div>
+                </div>
+            </div>
+
+            <div style="margin-top:40px;">
+                <div class="cover-badge">
+                    <a href="index.html">← Volver a Bitmask</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- NAVIGATION BAR -->
+<nav class="nav-bar" id="navBar">
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()" title="Anterior (←)">◀</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()" title="Siguiente (→)">▶</button>
+    </div>
+    <div class="nav-progress">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">1 / 38</span>
+    </div>
+    <div class="nav-dots" id="navDots"></div>
+</nav>
+
+<script>
+    const totalSlides = document.querySelectorAll('.slide').length;
+    let currentSlide = 0;
+
+    function updateSlide() {
+        const wrapper = document.getElementById('slidesWrapper');
+        wrapper.style.transform = `translateX(-${currentSlide * 100}vw)`;
+        document.getElementById('progressFill').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+        document.getElementById('progressText').textContent = `${currentSlide + 1} / ${totalSlides}`;
+        document.querySelectorAll('.nav-dot').forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === currentSlide);
+        });
+        document.querySelectorAll('.slide').forEach((slide, idx) => {
+            slide.classList.toggle('active', idx === currentSlide);
+        });
+        const activeSlide = document.getElementById(`slide-${currentSlide}`);
+        if (activeSlide) activeSlide.scrollTop = 0;
+    }
+
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+            updateSlide();
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            updateSlide();
+        }
+    }
+
+    function goToSlide(index) {
+        currentSlide = index;
+        updateSlide();
+    }
+
+    function createDots() {
+        const dotsContainer = document.getElementById('navDots');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            prevSlide();
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            goToSlide(0);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            goToSlide(totalSlides - 1);
+        }
+    });
+
+    function switchTab(tabElement, blockId) {
+        const parent = tabElement.parentElement;
+        parent.querySelectorAll('.code-tab').forEach(tab => tab.classList.remove('active'));
+        tabElement.classList.add('active');
+        const codeBlocks = parent.parentElement.querySelectorAll('.code-block');
+        codeBlocks.forEach(block => block.classList.remove('active'));
+        document.getElementById(blockId).classList.add('active');
+    }
+
+    createDots();
+    updateSlide();
+</script>
+
+</body>
+</html>
